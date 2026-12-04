@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeatForge Studio — Free Royalty-Free Lo-fi, Synthwave &amp; Game BGM WAV Generator</title>
+  <meta name="description" content="Compose and export 100% royalty-free Lo-fi, Synthwave, Chillhop, Cyberpunk &amp; Indie Game background music (.WAV) directly in your browser. Zero copyright claims for YouTube Shorts, TikTok, Reels &amp; games." />
+  <style>
+    :root {
+      --bg: #080d1a; --panel: #11192e; --panel-2: #18233f; --border: rgba(148,163,184,0.2);
+      --text: #f1f5f9; --muted: #94a3b8; --cyan: #22d3ee; --green: #10b981; --amber: #f59e0b; --pink: #ec4899; --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top left, #1e1b4b 0%, var(--bg) 52%);
+      color: var(--text); line-height: 1.5; min-height: 100vh;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    .topbar {
+      background: rgba(8,13,26,0.92); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar a { color: var(--muted); font-size: 0.88rem; }
+    .topbar a:hover { color: #fff; }
+    .pro-pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      border: none; background: var(--amber); color: #1c1917;
+    }
+    .pro-pill.unlocked { background: var(--green); color: #052e16; }
+
+    .wrap { max-width: 1180px; margin: 20px auto; padding: 0 16px 56px; }
+    .hero { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(1.55rem, 3vw, 2.2rem); font-weight: 950; letter-spacing: -0.02em; }
+    .hero h1 span { background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink)); -webkit-background-clip: text; color: transparent; }
+    .hero p { color: var(--muted); font-size: 0.92rem; max-width: 680px; }
+
+    .card { background: rgba(17,25,46,0.92); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .preset-btn {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0b1224; color: var(--text); font-weight: 700; font-size: 0.84rem; cursor: pointer;
+    }
+    .preset-btn.active { background: linear-gradient(135deg, var(--cyan), #3b82f6); color: #041322; border-color: transparent; }
+
+    .transport {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+      padding: 12px 14px; background: #0b1224; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px;
+    }
+    @media (max-width: 820px) { .transport { grid-template-columns: 1fr; } }
+    .controls-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .ctrl { display: flex; flex-direction: column; gap: 3px; font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .ctrl select, .ctrl input[type="range"] { accent-color: var(--cyan); }
+    .ctrl select { background: var(--panel); color: #fff; border: 1px solid var(--border); border-radius: 7px; padding: 5px 8px; font-size: 0.84rem; }
+
+    .btn {
+      padding: 9px 15px; border-radius: 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer;
+      border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-play { background: var(--green); color: #052e16; min-width: 112px; }
+    .btn-play.playing { background: var(--pink); color: #fff; }
+    .btn-cyan { background: var(--cyan); color: #041322; }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    .viz-box {
+      width: 100%; height: 74px; border-radius: 10px; overflow: hidden;
+      background: #050914; border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .viz-box canvas { width: 100%; height: 100%; display: block; }
+
+    /* Step Sequencer Grid */
+    .seq-wrap { overflow-x: auto; padding-bottom: 4px; }
+    .seq-grid { min-width: 720px; display: flex; flex-direction: column; gap: 7px; }
+    .track-row { display: grid; grid-template-columns: 112px repeat(16, 1fr); gap: 5px; align-items: center; }
+    .track-label { font-size: 0.78rem; font-weight: 800; color: #cbd5e1; display: flex; align-items: center; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .step {
+      height: 34px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.2);
+      background: #0b1224; cursor: pointer; transition: transform .08s, background .1s;
+    }
+    .step:nth-child(4n+2) { border-left: 2px solid rgba(148,163,184,0.35); }
+    .step.on[data-track="kick"] { background: #ec4899; border-color: #f472b6; box-shadow: 0 0 10px rgba(236,72,153,0.4); }
+    .step.on[data-track="snare"] { background: #f59e0b; border-color: #fbbf24; box-shadow: 0 0 10px rgba(245,158,11,0.35); }
+    .step.on[data-track="hat"] { background: #22d3ee; border-color: #67e8f9; box-shadow: 0 0 8px rgba(34,211,238,0.35); }
+    .step.on[data-track="bass"] { background: #10b981; border-color: #34d399; box-shadow: 0 0 10px rgba(16,185,129,0.35); }
+    .step.on[data-track="lead"] { background: #a78bfa; border-color: #c4b5fd; box-shadow: 0 0 10px rgba(167,139,250,0.4); }
+    .step.now { outline: 2px solid #ffffff; transform: scale(1.06); }
+
+    .export-bar {
+      display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: center;
+    }
+    @media (max-width: 820px) { .export-bar { grid-template-columns: 1fr; } }
+    .status-msg { font-size: 0.84rem; color: var(--cyan); margin-top: 8px; min-height: 20px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(8,13,26,0.8); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; color: #0f172a; border-radius: 16px; max-width: 470px; width: 100%; padding: 22px; }
+    .qr-slot { width: 132px; height: 132px; flex-shrink: 0; background: #fff; padding: 4px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .qr-slot img, .qr-slot svg { width: 100%; height: 100%; display: block; }
+    .addr-code { font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; word-break: break-all; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px; border-radius: 6px; margin: 5px 0; }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <strong style="color:#fff">BeatForge Studio</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../../guides/royalty-free-bgm-shorts-tiktok.html">Creator Audio Guide</a>
+      <a href="../neon-pulse/index.html">NEON PULSE</a>
+    </div>
+    <button class="pro-pill" id="proBtn">Unlock PRO — 49.000đ ($2 USDT)</button>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1><span>BeatForge Studio</span> — Royalty-Free BGM &amp; WAV Loop Generator</h1>
+        <p>Compose procedural Lo-fi, Synthwave, Cyberpunk &amp; Indie Game loops with zero copyright strikes. Render 16-bit 44.1kHz Stereo <strong>.WAV</strong> directly on your device — 100% offline.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" id="randomizeBtn">Generate Fresh Beat</button>
+        <button class="btn btn-outline btn-sm" id="clearGridBtn">Clear Pattern</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="presets" id="presetRow">
+        <button class="preset-btn active" data-preset="lofi">Lo-fi Chillhop</button>
+        <button class="preset-btn" data-preset="synthwave">Synthwave 80s</button>
+        <button class="preset-btn" data-preset="cyberpunk">Cyberpunk Drive</button>
+        <button class="preset-btn" data-preset="arcade">8-Bit Indie Arcade</button>
+        <button class="preset-btn" data-preset="ambient">Deep Focus Pulse</button>
+      </div>
+
+      <div class="transport">
+        <button class="btn btn-play" id="playBtn">▶ PLAY</button>
+        <div class="controls-row">
+          <div class="ctrl">
+            <span>BPM: <strong id="bpmVal" style="color:#fff">86</strong></span>
+            <input type="range" id="bpmRange" min="65" max="150" value="86" />
+          </div>
+          <div class="ctrl">
+            <span>Musical Scale</span>
+            <select id="scaleSelect">
+              <option value="minor">A Minor (Lo-fi / Cinematic)</option>
+              <option value="dorian">D Dorian (Smooth / Jazz)</option>
+              <option value="pentatonic">C Pentatonic (Uplifting)</option>
+              <option value="phrygian">E Phrygian (Cyberpunk / Dark)</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <span>Warmth / Crackle</span>
+            <input type="range" id="vinylRange" min="0" max="100" value="25" />
+          </div>
+          <div class="ctrl">
+            <span>Synth Tone</span>
+            <select id="waveSelect">
+              <option value="triangle">Warm Triangle (Lo-fi)</option>
+              <option value="sawtooth">Rich Saw (Synthwave)</option>
+              <option value="square">Chiptune Square (Arcade)</option>
+              <option value="sine">Soft Sine (Ambient)</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);text-align:right">
+          100% Royalty-Free<br/><strong style="color:var(--green)">Safe for YouTube / TikTok</strong>
+        </div>
+      </div>
+
+      <div class="viz-box"><canvas id="vizCanvas" width="960" height="120"></canvas></div>
+
+      <div class="seq-wrap">
+        <div class="seq-grid" id="seqGrid"></div>
+      </div>
+    </section>
+
+    <section class="card export-bar">
+      <div>
+        <h2 style="font-size:1.05rem;font-weight:850;margin-bottom:4px">Export Studio-Quality .WAV Audio (16-bit Stereo 44.1kHz)</h2>
+        <p style="font-size:0.86rem;color:var(--muted)">
+          Free users can export unlimited <strong>4-bar seamless loops</strong> (great for TikTok hooks &amp; game loops). Unlock PRO (49.000đ / $2 USDT lifetime) for <strong>16-bar &amp; 32-bar full YouTube Shorts/Reels tracks</strong> + preset JSON backup &amp; Commercial License certificate.
+        </p>
+        <div class="status-msg" id="exportStatus"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-cyan" id="export4Btn">Download 4-Bar Loop (.WAV Free)</button>
+          <button class="btn btn-outline" id="export16Btn">Export 16-Bar Track (PRO)</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" id="export32Btn">Export 32-Bar Full BGM (PRO)</button>
+          <button class="btn btn-outline btn-sm" id="exportLicenseBtn">Download Royalty-Free License (.TXT PRO)</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      BeatForge Studio by <a href="../../index.html">PayDesk Studio</a> • Pure Web Audio API + OfflineAudioContext WAV Encoder • Zero external samples
+    </footer>
+  </div>
+
+  <!-- PRO MODAL -->
+  <div class="modal-backdrop" id="proModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:1.1rem">Unlock BeatForge PRO — 49.000đ ($2 USDT)</h3>
+        <button class="btn btn-outline btn-sm" style="color:#0f172a;border-color:#cbd5e1" onclick="closeProModal()">✕</button>
+      </div>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:10px">
+        One-time lifetime unlock: <strong>16-bar &amp; 32-bar full WAV rendering</strong>, downloadable Commercial Royalty-Free Certificate, plus PRO across all PayDesk Studio tools.
+      </p>
+      <div style="display:flex;gap:12px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:10px">
+        <div class="qr-slot"><img id="vietqrPayImg" alt="VietQR PRO" /></div>
+        <div style="min-width:0;flex:1;font-size:0.78rem">
+          <strong>VNĐ (VietQR Techcombank):</strong>
+          <div>STK: <code>1903 6495 3080 11</code> (VU TAN TAI)</div>
+          <div id="proOrderMemo" style="color:#0f766e;font-weight:700">49.000đ • CK: BFPRO</div>
+          <div style="margin-top:6px"><strong style="color:#92400e">Or $2 USDT (BEP20 / BSC):</strong></div>
+          <div class="addr-code">0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" style="color:#0f172a;border-color:#cbd5e1" onclick="navigator.clipboard.writeText('0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB');this.textContent='Copied ✓'">Copy BSC</button>
+            <a id="ghOrderLink" class="btn btn-play btn-sm" style="min-width:auto" target="_blank" rel="noopener">Submit Order / TxHash</a>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="licenseInput" style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="BFPRO-XXXX-XXXX-XXXX" />
+        <button class="btn btn-play btn-sm" style="min-width:auto" id="activateKeyBtn">Activate</button>
+      </div>
+      <div id="keyMsg" style="font-size:0.8rem;margin-top:6px"></div>
+    </div>
+  </div>
+
+  <script src="../../assets/qr.js"></script>
+  <script src="../../assets/vietqr-emv-browser.js"></script>
+  <script>
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const SALT = 'PAYDESK2026SALT';
+    function computeCheck(body) {
+      let h1 = 2166136261 >>> 0, h2 = 0x9E3779B9 >>> 0;
+      const str = body + SALT;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul((h1 ^ c) >>> 0, 16777619) >>> 0;
+        h2 = (((h2 << 5) ^ (h2 >>> 3) ^ Math.imul(c, i + 17)) >>> 0);
+      }
+      let mixed = (h1 ^ h2) >>> 0, out = '';
+      for (let i = 0; i < 4; i++) {
+        out += ALPHABET[mixed % ALPHABET.length];
+        mixed = (Math.floor(mixed / ALPHABET.length) ^ 0x5A3C) >>> 0;
+      }
+      return out;
+    }
+    function verifyKey(raw) {
+      const parts = (raw || '').trim().toUpperCase().split('-');
+      if (parts.length !== 4) return false;
+      const [prefix, p1, p2, chk] = parts;
+      if (!['BFPRO', 'PEPRO', 'CIPRO', 'VBPRO', 'QRPRO', 'BULKPRO', 'ALLPRO'].includes(prefix)) return false;
+      if (p1.length !== 4 || p2.length !== 4 || chk.length !== 4) return false;
+      return computeCheck(prefix + '-' + p1 + '-' + p2) === chk;
+    }
+
+    let isPro = verifyKey(localStorage.getItem('vietbill_pro_key') || '');
+    function applyProState() {
+      const b = document.getElementById('proBtn');
+      if (isPro) { b.textContent = '✓ PRO Unlocked (Lifetime)'; b.classList.add('unlocked'); }
+      else { b.textContent = 'Unlock PRO — 49.000đ ($2 USDT)'; b.classList.remove('unlocked'); }
+    }
+
+    const TRACKS = [
+      { id: 'lead', name: 'Synth Lead', color: '#a78bfa' },
+      { id: 'bass', name: 'Sub Bass', color: '#10b981' },
+      { id: 'hat', name: 'Hi-Hat', color: '#22d3ee' },
+      { id: 'snare', name: 'Snare / Clap', color: '#f59e0b' },
+      { id: 'kick', name: 'Punch Kick', color: '#ec4899' }
+    ];
+
+    const SCALES = {
+      minor:      [220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 392.00, 440.00],
+      dorian:     [293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33],
+      pentatonic: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25],
+      phrygian:   [164.81, 174.61, 196.00, 220.00, 246.94, 261.63, 293.66, 329.63]
+    };
+
+    const PRESETS = {
+      lofi: {
+        bpm: 84, scale: 'minor', wave: 'triangle', vinyl: 35,
+        grid: {
+          kick:  [1,0,0,0, 0,0,0,1, 0,0,1,0, 0,0,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          hat:   [1,0,1,0, 1,0,1,0, 1,0,1,1, 1,0,1,0],
+          bass:  [1,0,0,0, 0,0,1,0, 1,0,0,0, 0,1,0,0],
+          lead:  [1,0,0,1, 0,0,1,0, 0,1,0,0, 1,0,1,0]
+        }
+      },
+      synthwave: {
+        bpm: 118, scale: 'minor', wave: 'sawtooth', vinyl: 10,
+        grid: {
+          kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+          bass:  [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+          lead:  [1,0,1,0, 0,1,0,1, 1,0,0,1, 0,1,1,0]
+        }
+      },
+      cyberpunk: {
+        bpm: 128, scale: 'phrygian', wave: 'sawtooth', vinyl: 5,
+        grid: {
+          kick:  [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,1,0,0],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+          hat:   [0,1,1,0, 0,1,1,1, 0,1,1,0, 0,1,1,1],
+          bass:  [1,0,1,1, 0,1,0,1, 1,0,1,1, 0,1,1,0],
+          lead:  [1,0,0,0, 1,0,1,0, 0,0,1,0, 1,1,0,0]
+        }
+      },
+      arcade: {
+        bpm: 138, scale: 'pentatonic', wave: 'square', vinyl: 0,
+        grid: {
+          kick:  [1,0,0,0, 1,0,1,0, 1,0,0,0, 1,0,0,1],
+          snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1],
+          bass:  [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+          lead:  [1,1,0,1, 1,0,1,1, 0,1,1,0, 1,0,1,1]
+        }
+      },
+      ambient: {
+        bpm: 74, scale: 'dorian', wave: 'sine', vinyl: 20,
+        grid: {
+          kick:  [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+          snare: [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0],
+          hat:   [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+          bass:  [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+          lead:  [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]
+        }
+      }
+    };
+
+    let pattern = JSON.parse(JSON.stringify(PRESETS.lofi.grid));
+    let isPlaying = false, currentStep = 0, timerId = null;
+    let liveCtx = null, analyser = null;
+
+    function buildGridUI() {
+      const wrap = document.getElementById('seqGrid');
+      wrap.innerHTML = '';
+      TRACKS.forEach((tr) => {
+        const row = document.createElement('div');
+        row.className = 'track-row';
+        const lbl = document.createElement('div');
+        lbl.className = 'track-label';
+        lbl.innerHTML = '<span class="dot" style="background:' + tr.color + '"></span>' + tr.name;
+        row.appendChild(lbl);
+        for (let s = 0; s < 16; s++) {
+          const btn = document.createElement('button');
+          btn.className = 'step' + (pattern[tr.id][s] ? ' on' : '');
+          btn.dataset.track = tr.id;
+          btn.dataset.step = String(s);
+          btn.addEventListener('click', () => {
+            pattern[tr.id][s] = pattern[tr.id][s] ? 0 : 1;
+            btn.classList.toggle('on', Boolean(pattern[tr.id][s]));
+          });
+          row.appendChild(btn);
+        }
+        wrap.appendChild(row);
+      });
+    }
+
+    function createNoiseBuffer(ctx, durSec) {
+      const len = Math.floor(ctx.sampleRate * durSec);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      return buf;
+    }
+
+    function triggerStep(ctx, dest, time, step, barIdx, noiseBuf, opts) {
+      const scale = SCALES[opts.scale] || SCALES.minor;
+      const chordOffset = [0, 3, 5, 4][barIdx % 4];
+      const stepDur = 60 / opts.bpm / 4;
+
+      // Kick
+      if (pattern.kick[step]) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(145, time);
+        osc.frequency.exponentialRampToValueAtTime(38, time + 0.14);
+        g.gain.setValueAtTime(0.65, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
+        osc.connect(g); g.connect(dest);
+        osc.start(time); osc.stop(time + 0.24);
+      }
+
+      // Snare
+      if (pattern.snare[step]) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const flt = ctx.createBiquadFilter();
+        flt.type = 'bandpass'; flt.frequency.setValueAtTime(1500, time);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.32, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+        src.connect(flt); flt.connect(g); g.connect(dest);
+        src.start(time); src.stop(time + 0.17);
+      }
+
+      // Hi-hat
+      if (pattern.hat[step]) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const flt = ctx.createBiquadFilter();
+        flt.type = 'highpass'; flt.frequency.setValueAtTime(6800, time);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.11, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.055);
+        src.connect(flt); flt.connect(g); g.connect(dest);
+        src.start(time); src.stop(time + 0.06);
+      }
+
+      // Warm Pad Chord on beat 1 of each bar
+      if (step === 0) {
+        [0, 2, 4].forEach((deg) => {
+          const osc = ctx.createOscillator();
+          const flt = ctx.createBiquadFilter();
+          const g = ctx.createGain();
+          osc.type = opts.wave;
+          const f = scale[(chordOffset + deg) % scale.length] * 0.5;
+          osc.frequency.setValueAtTime(f, time);
+          flt.type = 'lowpass'; flt.frequency.setValueAtTime(900, time);
+          g.gain.setValueAtTime(0.001, time);
+          g.gain.linearRampToValueAtTime(0.065, time + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.001, time + stepDur * 15.5);
+          osc.connect(flt); flt.connect(g); g.connect(dest);
+          osc.start(time); osc.stop(time + stepDur * 16);
+        });
+      }
+
+      // Bass
+      if (pattern.bass[step]) {
+        const osc = ctx.createOscillator();
+        const flt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        const f = scale[chordOffset % scale.length] * 0.25;
+        osc.frequency.setValueAtTime(f, time);
+        flt.type = 'lowpass'; flt.frequency.setValueAtTime(320, time);
+        g.gain.setValueAtTime(0.38, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + stepDur * 1.8);
+        osc.connect(flt); flt.connect(g); g.connect(dest);
+        osc.start(time); osc.stop(time + stepDur * 1.9);
+      }
+
+      // Synth Lead
+      if (pattern.lead[step]) {
+        const osc = ctx.createOscillator();
+        const flt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = opts.wave;
+        const idx = (chordOffset + ((step * 3 + barIdx) % 6)) % scale.length;
+        osc.frequency.setValueAtTime(scale[idx], time);
+        flt.type = 'lowpass'; flt.frequency.setValueAtTime(2200, time);
+        g.gain.setValueAtTime(0.14, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + stepDur * 1.5);
+        osc.connect(flt); flt.connect(g); g.connect(dest);
+        osc.start(time); osc.stop(time + stepDur * 1.6);
+      }
+
+      // Optional vinyl crackle dust
+      if (opts.vinyl > 0 && step % 2 === 0) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const flt = ctx.createBiquadFilter();
+        flt.type = 'bandpass'; flt.frequency.setValueAtTime(3200, time);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime((opts.vinyl / 100) * 0.02, time);
+        g.gain.exponentialRampToValueAtTime(0.0005, time + stepDur * 1.9);
+        src.connect(flt); flt.connect(g); g.connect(dest);
+        src.start(time); src.stop(time + stepDur * 2);
+      }
+    }
+
+    function getOpts() {
+      return {
+        bpm: Number(document.getElementById('bpmRange').value),
+        scale: document.getElementById('scaleSelect').value,
+        wave: document.getElementById('waveSelect').value,
+        vinyl: Number(document.getElementById('vinylRange').value)
+      };
+    }
+
+    let liveNoiseBuf = null, barCounter = 0;
+    function startStop() {
+      const btn = document.getElementById('playBtn');
+      if (isPlaying) {
+        isPlaying = false;
+        clearInterval(timerId);
+        btn.textContent = '▶ PLAY';
+        btn.classList.remove('playing');
+        document.querySelectorAll('.step.now').forEach((el) => el.classList.remove('now'));
+        return;
+      }
+      if (!liveCtx) {
+        liveCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = liveCtx.createAnalyser();
+        analyser.fftSize = 128;
+        analyser.connect(liveCtx.destination);
+        liveNoiseBuf = createNoiseBuffer(liveCtx, 0.4);
+      }
+      if (liveCtx.state === 'suspended') liveCtx.resume();
+      isPlaying = true;
+      currentStep = 0; barCounter = 0;
+      btn.textContent = '■ STOP';
+      btn.classList.add('playing');
+
+      const tick = () => {
+        if (!isPlaying) return;
+        const opts = getOpts();
+        document.querySelectorAll('.step.now').forEach((el) => el.classList.remove('now'));
+        document.querySelectorAll('.step[data-step="' + currentStep + '"]').forEach((el) => el.classList.add('now'));
+        triggerStep(liveCtx, analyser, liveCtx.currentTime + 0.02, currentStep, barCounter, liveNoiseBuf, opts);
+        currentStep = (currentStep + 1) % 16;
+        if (currentStep === 0) barCounter++;
+        clearInterval(timerId);
+        timerId = setTimeout(tick, (60 / opts.bpm / 4) * 1000);
+      };
+      tick();
+    }
+
+    // Encode AudioBuffer to standard 16-bit PCM WAV Blob
+    function audioBufferToWav(buffer) {
+      const numCh = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const len = buffer.length;
+      const bytesPerSample = 2;
+      const blockAlign = numCh * bytesPerSample;
+      const dataSize = len * blockAlign;
+      const ab = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(ab);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numCh, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      const channels = [];
+      for (let c = 0; c < numCh; c++) channels.push(buffer.getChannelData(c));
+      for (let i = 0; i < len; i++) {
+        for (let c = 0; c < numCh; c++) {
+          const sample = Math.max(-1, Math.min(1, channels[c][i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+          offset += 2;
+        }
+      }
+      return new Blob([ab], { type: 'audio/wav' });
+    }
+
+    async function renderWav(bars) {
+      const st = document.getElementById('exportStatus');
+      const opts = getOpts();
+      const stepDur = 60 / opts.bpm / 4;
+      const totalDur = bars * 16 * stepDur + 0.35;
+      st.textContent = 'Rendering ' + bars + '-bar stereo WAV (' + totalDur.toFixed(1) + 's)...';
+
+      const sampleRate = 44100;
+      const offCtx = new OfflineAudioContext(2, Math.ceil(totalDur * sampleRate), sampleRate);
+      const master = offCtx.createGain();
+      master.gain.setValueAtTime(0.9, 0);
+      master.connect(offCtx.destination);
+      const nBuf = createNoiseBuffer(offCtx, 0.4);
+
+      for (let b = 0; b < bars; b++) {
+        for (let s = 0; s < 16; s++) {
+          const t = (b * 16 + s) * stepDur;
+          triggerStep(offCtx, master, t, s, b, nBuf, opts);
+        }
+      }
+
+      const rendered = await offCtx.startRendering();
+      const wavBlob = audioBufferToWav(rendered);
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'beatforge-' + opts.scale + '-' + opts.bpm + 'bpm-' + bars + 'bars.wav';
+      a.click();
+      st.textContent = 'Exported ' + a.download + ' (' + (wavBlob.size / 1024 / 1024).toFixed(2) + ' MB, 100% Royalty-Free ✓)';
+    }
+
+    // Visualizer animation loop
+    const vCanvas = document.getElementById('vizCanvas');
+    const vCtx = vCanvas.getContext('2d');
+    function drawViz() {
+      vCtx.fillStyle = '#050914';
+      vCtx.fillRect(0, 0, vCanvas.width, vCanvas.height);
+      if (analyser && isPlaying) {
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(data);
+        const bw = vCanvas.width / data.length;
+        for (let i = 0; i < data.length; i++) {
+          const h = (data[i] / 255) * (vCanvas.height - 10);
+          vCtx.fillStyle = i % 2 === 0 ? '#22d3ee' : '#a78bfa';
+          vCtx.fillRect(i * bw + 1, vCanvas.height - h, bw - 2, h);
+        }
+      } else {
+        vCtx.strokeStyle = 'rgba(34,211,238,0.28)';
+        vCtx.beginPath();
+        vCtx.moveTo(0, vCanvas.height / 2);
+        vCtx.lineTo(vCanvas.width, vCanvas.height / 2);
+        vCtx.stroke();
+      }
+      requestAnimationFrame(drawViz);
+    }
+
+    document.getElementById('playBtn').addEventListener('click', startStop);
+    document.getElementById('bpmRange').addEventListener('input', (e) => {
+      document.getElementById('bpmVal').textContent = e.target.value;
+    });
+
+    document.querySelectorAll('#presetRow .preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#presetRow .preset-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = PRESETS[btn.dataset.preset];
+        document.getElementById('bpmRange').value = p.bpm;
+        document.getElementById('bpmVal').textContent = p.bpm;
+        document.getElementById('scaleSelect').value = p.scale;
+        document.getElementById('waveSelect').value = p.wave;
+        document.getElementById('vinylRange').value = p.vinyl;
+        pattern = JSON.parse(JSON.stringify(p.grid));
+        buildGridUI();
+      });
+    });
+
+    document.getElementById('randomizeBtn').addEventListener('click', () => {
+      pattern = {
+        kick:  Array.from({ length: 16 }, (_, i) => (i === 0 || i === 8 || Math.random() < 0.18) ? 1 : 0),
+        snare: Array.from({ length: 16 }, (_, i) => (i === 4 || i === 12 || Math.random() < 0.08) ? 1 : 0),
+        hat:   Array.from({ length: 16 }, (_, i) => (i % 2 === 0 ? (Math.random() < 0.85 ? 1 : 0) : (Math.random() < 0.35 ? 1 : 0))),
+        bass:  Array.from({ length: 16 }, (_, i) => (i === 0 || i === 8 || Math.random() < 0.22) ? 1 : 0),
+        lead:  Array.from({ length: 16 }, () => Math.random() < 0.35 ? 1 : 0)
+      };
+      buildGridUI();
+    });
+
+    document.getElementById('clearGridBtn').addEventListener('click', () => {
+      TRACKS.forEach((tr) => { pattern[tr.id] = new Array(16).fill(0); });
+      buildGridUI();
+    });
+
+    document.getElementById('export4Btn').addEventListener('click', () => renderWav(4));
+    document.getElementById('export16Btn').addEventListener('click', () => {
+      if (!isPro) return openProModal();
+      renderWav(16);
+    });
+    document.getElementById('export32Btn').addEventListener('click', () => {
+      if (!isPro) return openProModal();
+      renderWav(32);
+    });
+    document.getElementById('exportLicenseBtn').addEventListener('click', () => {
+      if (!isPro) return openProModal();
+      const opts = getOpts();
+      const cert = [
+        'COMMERCIAL ROYALTY-FREE AUDIO LICENSE CERTIFICATE',
+        '=================================================',
+        'Issued by: PayDesk Studio — BeatForge Studio',
+        'Date: ' + new Date().toISOString().slice(0, 10),
+        'Track Specs: ' + opts.scale.toUpperCase() + ' scale @ ' + opts.bpm + ' BPM (' + opts.wave + ')',
+        '',
+        'Grant of Rights: The licensee is granted a worldwide, perpetual, non-exclusive,',
+        'royalty-free right to use, monetize, and synchronize audio rendered with BeatForge Studio',
+        'in YouTube videos, Shorts, TikTok, Reels, podcasts, client ads, and commercial indie games.',
+        'Zero Content ID claims. No recurring royalties.'
+      ].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([cert], { type: 'text/plain;charset=utf-8' }));
+      a.download = 'beatforge-commercial-license.txt';
+      a.click();
+    });
+
+    function openProModal() {
+      const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const memo = 'BFPRO ' + rand;
+      document.getElementById('proOrderMemo').textContent = '49.000đ • CK: ' + memo;
+      document.getElementById('vietqrPayImg').src = VietQrOffline.toSvgDataUri('TCB', '19036495308011', 49000, memo);
+      const ghNew = ['https:', '', 'github.com', 'vutantai95', 'paydesk-tools', 'issues', 'new'].join('/');
+      document.getElementById('ghOrderLink').href = ghNew + '?' + new URLSearchParams({
+        title: '[ORDER] ' + memo,
+        labels: 'order',
+        body: 'Product: BeatForge Studio PRO (49,000 VND / $2 USDT BEP20)\nOrder Ref: ' + memo + '\nPayment Method (VietQR or BSC TxHash 0x...): '
+      }).toString();
+      document.getElementById('proModal').classList.add('open');
+    }
+    function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
+    document.getElementById('proBtn').addEventListener('click', openProModal);
+
+    document.getElementById('activateKeyBtn').addEventListener('click', () => {
+      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+      const msg = document.getElementById('keyMsg');
+      if (verifyKey(key)) {
+        localStorage.setItem('vietbill_pro_key', key);
+        isPro = true;
+        applyProState();
+        msg.style.color = '#047857';
+        msg.textContent = 'PRO Activated! 16-bar & 32-bar WAV rendering + Commercial License unlocked.';
+      } else {
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Invalid License Key. Expected format: BFPRO-XXXX-XXXX-XXXX.';
+      }
+    });
+
+    applyProState();
+    buildGridUI();
+    drawViz();
+  </script>
+</body>
+</html>
