@@ -8,6 +8,7 @@ A suite of fast, privacy-first web utilities that run **100% locally in your bro
 | :--- | :--- | :--- |
 | **VietBulk QR** (`web/tools/vietbulk/`) | Landlords, Tutors, Clubs (VN) | Paste directly from Excel/Google Sheets to batch-generate dynamic VietQR payment slips + 1-click Zalo message copy |
 | **CryptoInvoice & PayLink** (`web/tools/crypto-invoice/`) | Global Freelancers & Web3 Contractors | Printable PDF invoices + read-only `#pay=` PayLinks for 10 networks (USDT, USDC, BNB, ETH, SOL, BTC) |
+| **PolyEdge Calc** (`web/tools/polyedge/`) | Prediction Market & Polymarket Traders | Expected Value (EV), Quarter-Kelly sizing, annualized yield, multi-outcome Dutch-book arbitrage & Trade Journal |
 | **VietBill Pro** (`web/tools/vietbill/`) | Freelancers & Online Shops (VN) | Professional Vietnamese invoice & quote builder with dynamic EMVCo VietQR for 14+ banks |
 | **VietQR Standee Studio** (`web/tools/vietqr-standee/`) | Cafés, Retail Counters & Spas (VN) | Printable A5/A4 tabletop payment QR standee designer with shop Wi-Fi credentials & 6 themes |
 | **EcomProfit VN 2026** (`web/tools/ecom-profit/`) | Shopee & TikTok Shop Sellers (VN) | Real net profit, platform fee, Affiliate, return rate, tax & break-even ROAS calculator with shareable links |

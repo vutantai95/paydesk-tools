@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polymarket EV &amp; Kelly Criterion Guide — How to Size Binary Prediction Market Bets Without Blowing Up</title>
+  <meta name="description" content="Practical mathematical guide to Expected Value (EV), Quarter-Kelly position sizing, annualized yield, and multi-outcome Dutch-book arbitrage on Polymarket and binary event markets." />
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:rgba(148,163,184,0.2); --text:#f1f5f9; --muted:#94a3b8; --green:#10b981; --blue:#38bdf8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+    a { color:var(--blue); text-decoration:none; }
+    .topbar { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .topbar a { color:var(--muted); font-size:0.9rem; }
+    .topbar a:hover { color:#fff; }
+    article { max-width:840px; margin:28px auto; padding:0 18px 64px; }
+    h1 { font-size:clamp(1.6rem, 3vw, 2.2rem); line-height:1.25; margin-bottom:12px; }
+    h2 { font-size:1.28rem; margin:26px 0 10px; color:#6ee7b7; }
+    p { margin-bottom:14px; color:#cbd5e1; }
+    .cta-box { background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.4); border-radius:14px; padding:18px; margin:20px 0; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:10px 16px; border-radius:9px; font-weight:800; background:var(--green); color:#052e16; }
+    .formula { background:#0b1224; border:1px solid var(--border); padding:14px; border-radius:10px; font-family:ui-monospace,Consolas,monospace; font-size:0.9rem; margin:14px 0; color:#fde68a; }
+    ul { padding-left:20px; margin-bottom:16px; color:#cbd5e1; }
+    li { margin-bottom:8px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <strong style="color:#fff">PayDesk Guides</strong>
+      <a href="../index.html">← PayDesk Studio</a>
+      <a href="../tools/polyedge/index.html">PolyEdge Calc</a>
+    </div>
+  </div>
+
+  <article>
+    <h1>Polymarket EV &amp; Kelly Criterion Guide: Position Sizing for Binary Prediction Markets</h1>
+    <p>Most prediction market traders lose money not because their forecasts are terrible, but because they oversize thin edges or ignore time-to-resolution and slippage. Binary shares paying $1.00 on resolution follow clean mathematical sizing rules.</p>
+
+    <div class="cta-box">
+      <div>
+        <strong style="color:#fff">Run the math before placing your order</strong>
+        <div style="font-size:0.88rem;color:var(--muted)">Compute EV %, Quarter-Kelly stake, APR &amp; Dutch-book arbitrage in 5 seconds.</div>
+      </div>
+      <a class="btn" href="../tools/polyedge/index.html">Open PolyEdge Calc Free →</a>
+    </div>
+
+    <h2>1. Expected Value (EV) on a Binary $1.00 Share</h2>
+    <div class="formula">
+      EV (%) = ((True_Probability - Effective_Price) / Effective_Price) × 100%
+    </div>
+    <p>If a YES share trades at $0.62 (62% implied) and your research puts true probability at 72%, your edge is +10 percentage points and your expected return per dollar staked is <strong>+16.1%</strong>.</p>
+
+    <h2>2. Why Professionals Use Quarter-Kelly (0.25x)</h2>
+    <div class="formula">
+      Full Kelly Fraction f* = (p × (b + 1) - 1) / b   where b = (1 - price) / price
+    </div>
+    <ul>
+      <li><strong>Full Kelly (1.0x):</strong> Maximizes theoretical log-wealth growth only if your probability estimate has zero error — in real markets it creates painful 50%+ drawdowns.</li>
+      <li><strong>Quarter-Kelly (0.25x):</strong> Captures roughly 44% of maximum theoretical growth rate while slashing variance by ~94%, protecting your bankroll from overconfident estimates.</li>
+    </ul>
+
+    <h2>3. Multi-Outcome Dutch-Book Arbitrage</h2>
+    <p>In mutually exclusive events (e.g., 4 candidates where exactly one resolves to $1.00), if the sum of all YES ask prices drops below $1.00 (say $0.96), allocating capital proportionally to each leg locks a risk-free <strong>+4.17%</strong> gross spread regardless of which outcome wins.</p>
+
+    <div class="cta-box">
+      <div>
+        <strong style="color:#fff">Test your next trade setup with PolyEdge Calc</strong>
+        <div style="font-size:0.88rem;color:var(--muted)">100% client-side, shareable setup links, optional Trade Journal &amp; CSV export.</div>
+      </div>
+      <a class="btn" href="../tools/polyedge/index.html">Launch PolyEdge Calc →</a>
+    </div>
+  </article>
+</body>
+</html>

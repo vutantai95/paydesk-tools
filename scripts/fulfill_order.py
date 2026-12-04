@@ -88,6 +88,8 @@ def detect_prefix(text: str) -> str:
     up = text.upper()
     if "ALLPRO" in up:
         return "ALLPRO"
+    if "PEPRO" in up or "POLYEDGE" in up:
+        return "PEPRO"
     if "CIPRO" in up or "CRYPTOINVOICE" in up:
         return "CIPRO"
     if "BULKPRO" in up or "VIETBULK" in up:
@@ -113,7 +115,7 @@ def main() -> None:
             continue
         tx_hash = m.group(0)
         prefix = detect_prefix(blob)
-        min_usdt = 3.8 if prefix == "ALLPRO" else (2.8 if prefix == "CIPRO" else 1.9)
+        min_usdt = 3.8 if prefix == "ALLPRO" else (2.8 if prefix in {"CIPRO", "PEPRO"} else 1.9)
         chk = verify_bsc_tx(tx_hash, min_usdt)
         if not chk.get("ok"):
             continue

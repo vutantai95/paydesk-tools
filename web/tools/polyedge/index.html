@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolyEdge Calc — Free Prediction Market EV, Kelly Criterion &amp; Arbitrage Calculator</title>
+  <meta name="description" content="Calculate Expected Value (EV), Fractional Kelly bet sizing, annualized near-certainty yield, and multi-outcome Dutch-book arbitrage spreads for Polymarket and prediction markets. 100% browser-based." />
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #131c31; --panel-2: #192440; --border: rgba(148,163,184,0.2);
+      --text: #f1f5f9; --muted: #94a3b8; --green: #10b981; --blue: #38bdf8; --amber: #f59e0b; --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 50%);
+      color: var(--text); line-height: 1.55; min-height: 100vh;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    .topbar {
+      background: rgba(11,17,32,0.92); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar a { color: var(--muted); font-size: 0.88rem; }
+    .topbar a:hover { color: #fff; }
+    .pro-pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      border: none; background: var(--amber); color: #1c1917;
+    }
+    .pro-pill.unlocked { background: var(--green); color: #052e16; }
+
+    .wrap { max-width: 1180px; margin: 22px auto; padding: 0 16px 56px; }
+    .hero { margin-bottom: 20px; }
+    .hero h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 900; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.96rem; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      padding: 9px 15px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--green); color: #052e16; border-color: var(--green); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: rgba(19,28,49,0.92); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .card h2 { font-size: 1.02rem; font-weight: 800; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .field input, .field select {
+      width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 0.94rem; font-family: inherit;
+    }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.45rem; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .breakdown { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 0.88rem; }
+    .alert { padding: 12px 14px; border-radius: 10px; font-size: 0.86rem; margin-top: 14px; font-weight: 600; }
+    .alert.ok { background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .alert.warn { background: rgba(245,158,11,0.14); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .alert.bad { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+
+    .btn {
+      padding: 9px 14px; border-radius: 9px; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-blue { background: var(--blue); color: #082f49; }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.2); color: #fca5a5; padding: 6px 9px; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .leg-row { display: grid; grid-template-columns: 1.6fr 0.9fr 34px; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .journal-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.84rem; }
+    .journal-table th { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
+    .journal-table td { padding: 8px; border-bottom: 1px solid var(--border); }
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.78); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; color: #0f172a; border-radius: 16px; max-width: 470px; width: 100%; padding: 22px; }
+    .qr-slot { width: 124px; height: 124px; flex-shrink: 0; background: #fff; padding: 5px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .qr-slot svg { width: 100%; height: 100%; display: block; }
+    .addr-code { font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; word-break: break-all; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px; border-radius: 6px; margin: 6px 0; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <strong style="color:#fff">PolyEdge Calc</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../../guides/polymarket-ev-kelly-guide.html">EV &amp; Kelly Guide</a>
+      <a href="../crypto-invoice/index.html">CryptoInvoice</a>
+    </div>
+    <button class="pro-pill" id="proBtn">Unlock PRO — $3 USDT Lifetime</button>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <h1>Prediction Market EV, Kelly Sizing &amp; Arbitrage Calculator</h1>
+      <p>Model true edge, optimal fractional Kelly position sizing, annualized near-certainty yield, and multi-outcome Dutch-book spreads for Polymarket and binary event markets — 100% client-side.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="ev">1. EV &amp; Kelly Sizing</button>
+      <button class="tab-btn" data-tab="arb">2. Multi-Outcome Arbitrage</button>
+      <button class="tab-btn" data-tab="journal">3. Saved Trade Journal</button>
+    </div>
+
+    <!-- TAB 1: EV & KELLY -->
+    <section id="tab-ev" class="grid">
+      <div class="card">
+        <h2>Market Position Inputs</h2>
+        <div class="field">
+          <label>Market / Event Label</label>
+          <input id="evLabel" value="Fed Rate Cut by Q2 — Buy YES @ 62¢" />
+        </div>
+        <div class="row2">
+          <div class="field"><label>Market Share Price ($0.01 – $0.99)</label><input type="number" id="mktPrice" value="0.62" min="0.01" max="0.99" step="0.01" /></div>
+          <div class="field"><label>Your Estimated True Prob (%)</label><input type="number" id="trueProb" value="72" min="1" max="99" step="0.5" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Total Bankroll (USDC)</label><input type="number" id="bankroll" value="1000" min="10" step="50" /></div>
+          <div class="field">
+            <label>Kelly Multiplier (Risk Control)</label>
+            <select id="kellyMult">
+              <option value="0.25" selected>Quarter-Kelly (0.25x — Recommended)</option>
+              <option value="0.5">Half-Kelly (0.50x — Balanced)</option>
+              <option value="1">Full Kelly (1.00x — High Volatility)</option>
+              <option value="0.1">Tenth-Kelly (0.10x — Conservative)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Days Until Resolution</label><input type="number" id="daysLeft" value="21" min="0.5" step="0.5" /></div>
+          <div class="field"><label>Est. Slippage / Fee Buffer (%)</label><input type="number" id="feeBuffer" value="0.5" min="0" max="10" step="0.1" /></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+          <button class="btn btn-green" id="saveJournalBtn">Save to Trade Journal</button>
+          <button class="btn btn-outline" id="shareEvBtn">Copy Shareable Setup Link</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Edge &amp; Risk Analysis</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Expected Value (ROI / Trade)</div>
+            <div class="kpi-val" id="outEvPct">+0.0%</div>
+            <div class="kpi-sub" id="outEvUsd">+$0.00 expected profit</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Recommended Bet Size</div>
+            <div class="kpi-val" style="color:var(--blue)" id="outStake">$0.00</div>
+            <div class="kpi-sub" id="outKellyPct">0.0% of bankroll</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Edge vs Market Implied</div>
+            <div class="kpi-val" id="outEdge">+0.0%</div>
+            <div class="kpi-sub" id="outImplied">Market implies 62.0%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Annualized EV Yield (APR)</div>
+            <div class="kpi-val" style="color:var(--amber)" id="outApr">0%</div>
+            <div class="kpi-sub" id="outPayout">Win payout: $0.00</div>
+          </div>
+        </div>
+
+        <div class="breakdown"><span>Effective Entry Price (incl. slippage)</span><strong id="bEffPrice">$0.000</strong></div>
+        <div class="breakdown"><span>Shares Purchased</span><span id="bShares">0.00</span></div>
+        <div class="breakdown"><span>Net Profit if YES resolves ($1.00)</span><span style="color:var(--green)" id="bWinNet">+$0.00</span></div>
+        <div class="breakdown"><span>Max Loss if NO resolves ($0.00)</span><span style="color:var(--red)" id="bLoseNet">-$0.00</span></div>
+        <div class="breakdown"><span>Full Kelly Fraction (theoretical max)</span><span id="bFullKelly">0.0%</span></div>
+
+        <div class="alert ok" id="evVerdict"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MULTI-OUTCOME ARBITRAGE -->
+    <section id="tab-arb" class="grid hidden">
+      <div class="card">
+        <h2>Dutch-Book / Multi-Outcome Legs</h2>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px">
+          Enter mutually exclusive outcomes (exactly one must win and pay $1.00). If total YES prices sum below $1.00, buying all legs locks risk-free profit.
+        </p>
+        <div class="field">
+          <label>Total Capital to Deploy (USDC)</label>
+          <input type="number" id="arbCapital" value="1000" min="10" step="50" />
+        </div>
+        <div id="legsContainer"></div>
+        <button class="btn btn-outline" id="addLegBtn" style="width:100%">+ Add Outcome Leg</button>
+      </div>
+
+      <div class="card">
+        <h2>Arbitrage Spread &amp; Allocation</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Sum of Outcome Prices</div>
+            <div class="kpi-val" id="arbSum">$0.000</div>
+            <div class="kpi-sub">Below $1.00 = Positive Arb</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Guaranteed Net Return</div>
+            <div class="kpi-val" id="arbRoi">0.00%</div>
+            <div class="kpi-sub" id="arbProfit">$0.00 locked profit</div>
+          </div>
+        </div>
+        <div id="arbAllocList"></div>
+        <div class="alert warn" id="arbVerdict"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: JOURNAL -->
+    <section id="tab-journal" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <h2 style="margin:0;border:none;padding:0">Saved EV &amp; Kelly Setups (Browser LocalStorage)</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-blue btn-sm" id="exportCsvBtn">Export CSV (PRO)</button>
+          <button class="btn btn-outline btn-sm" id="clearJournalBtn">Clear All</button>
+        </div>
+      </div>
+      <p style="font-size:0.84rem;color:var(--muted)">Free tier stores up to 3 saved setups. Unlock PRO ($3 USDT lifetime) for unlimited journal entries &amp; CSV export.</p>
+      <div style="overflow-x:auto">
+        <table class="journal-table">
+          <thead>
+            <tr><th>Market</th><th>Price</th><th>True Prob</th><th>EV %</th><th>Rec. Stake</th><th>APR</th><th></th></tr>
+          </thead>
+          <tbody id="journalBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- PRO MODAL -->
+  <div class="modal-backdrop" id="proModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:1.1rem">Unlock PolyEdge PRO — $3 USDT Lifetime</h3>
+        <button class="btn btn-outline btn-sm" style="color:#0f172a;border-color:#cbd5e1" onclick="closeProModal()">✕</button>
+      </div>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:12px">
+        One-time payment unlocks unlimited Trade Journal setups, CSV export, and activates PRO across all PayDesk Studio tools (including CryptoInvoice &amp; PayLink).
+      </p>
+      <div style="display:flex;gap:12px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:12px">
+        <div class="qr-slot" id="proQrSlot"></div>
+        <div style="min-width:0;flex:1;font-size:0.8rem">
+          <strong style="color:#92400e">Send $3 USDT (BNB Smart Chain / BEP20)</strong>
+          <div class="addr-code">0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" style="color:#0f172a;border-color:#cbd5e1" onclick="navigator.clipboard.writeText('0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB');this.textContent='Copied ✓'">Copy Wallet</button>
+            <a id="ghOrderLink" class="btn btn-green btn-sm" target="_blank" rel="noopener">Submit TxHash (Auto-Key)</a>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label style="color:#475569">Already have a License Key? Activate offline:</label>
+        <div style="display:flex;gap:8px">
+          <input id="licenseInput" style="background:#fff;color:#0f172a;border-color:#cbd5e1" placeholder="PEPRO-XXXX-XXXX-XXXX" />
+          <button class="btn btn-green btn-sm" id="activateKeyBtn">Activate</button>
+        </div>
+        <div id="keyMsg" style="font-size:0.8rem;margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/qr.js"></script>
+  <script>
+    const FREE_JOURNAL_LIMIT = 3;
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const SALT = 'PAYDESK2026SALT';
+    const OWNER_BSC = '0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB';
+
+    function computeCheck(body) {
+      let h1 = 2166136261 >>> 0;
+      let h2 = 0x9E3779B9 >>> 0;
+      const str = body + SALT;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        h1 = (h1 ^ code) >>> 0;
+        h1 = Math.imul(h1, 16777619) >>> 0;
+        h2 = (((h2 << 5) ^ (h2 >>> 3) ^ Math.imul(code, i + 17)) >>> 0);
+      }
+      let mixed = (h1 ^ h2) >>> 0;
+      let out = '';
+      for (let i = 0; i < 4; i++) {
+        out += ALPHABET[mixed % ALPHABET.length];
+        mixed = (Math.floor(mixed / ALPHABET.length) ^ 0x5A3C) >>> 0;
+      }
+      return out;
+    }
+
+    function verifyKey(raw) {
+      const parts = (raw || '').trim().toUpperCase().split('-');
+      if (parts.length !== 4) return false;
+      const [prefix, p1, p2, chk] = parts;
+      if (!['PEPRO', 'CIPRO', 'VBPRO', 'QRPRO', 'BULKPRO', 'ALLPRO'].includes(prefix)) return false;
+      if (p1.length !== 4 || p2.length !== 4 || chk.length !== 4) return false;
+      return computeCheck(prefix + '-' + p1 + '-' + p2) === chk;
+    }
+
+    let isPro = verifyKey(localStorage.getItem('vietbill_pro_key') || '');
+    let legs = [
+      { name: 'Outcome A (e.g. Candidate / Team 1)', price: 0.44 },
+      { name: 'Outcome B (e.g. Candidate / Team 2)', price: 0.35 },
+      { name: 'Outcome C (e.g. Other / Draw)', price: 0.17 }
+    ];
+
+    function applyProState() {
+      const btn = document.getElementById('proBtn');
+      if (isPro) {
+        btn.textContent = '✓ PRO Unlocked (Lifetime)';
+        btn.classList.add('unlocked');
+      } else {
+        btn.textContent = 'Unlock PRO — $3 USDT Lifetime';
+        btn.classList.remove('unlocked');
+      }
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['ev', 'arb', 'journal'].forEach((t) => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+        });
+        if (btn.dataset.tab === 'journal') renderJournal();
+      });
+    });
+
+    const num = (id) => Number(document.getElementById(id).value || 0);
+    const fmtUsd = (n) => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    let lastCalc = {};
+
+    function calcEV() {
+      const rawPrice = Math.min(0.995, Math.max(0.005, num('mktPrice')));
+      const feeBuf = Math.max(0, num('feeBuffer')) / 100;
+      const effPrice = Math.min(0.999, rawPrice * (1 + feeBuf));
+      const pTrue = Math.min(0.999, Math.max(0.001, num('trueProb') / 100));
+      const bankroll = Math.max(0, num('bankroll'));
+      const kMult = num('kellyMult');
+      const days = Math.max(0.5, num('daysLeft'));
+
+      // Binary option paying $1 per share at cost effPrice: net odds b = (1 - effPrice) / effPrice
+      const b = (1 - effPrice) / effPrice;
+      const evPerDollar = (pTrue * 1.0 - effPrice) / effPrice;
+      const evPct = evPerDollar * 100;
+      const edgePct = (pTrue - effPrice) * 100;
+
+      const fullKelly = Math.max(0, (pTrue * (b + 1) - 1) / b);
+      const recFrac = Math.min(0.5, fullKelly * kMult);
+      const stake = bankroll * recFrac;
+      const shares = effPrice > 0 ? stake / effPrice : 0;
+      const winNet = shares * (1 - effPrice);
+      const evUsd = stake * evPerDollar;
+      const apr = evPct * (365 / days);
+
+      lastCalc = {
+        label: document.getElementById('evLabel').value,
+        price: rawPrice,
+        trueProb: (pTrue * 100).toFixed(1),
+        evPct: evPct.toFixed(1),
+        stake: stake.toFixed(2),
+        apr: apr.toFixed(0)
+      };
+
+      const elEv = document.getElementById('outEvPct');
+      elEv.textContent = (evPct >= 0 ? '+' : '') + evPct.toFixed(2) + '%';
+      elEv.style.color = evPct > 0 ? 'var(--green)' : 'var(--red)';
+      document.getElementById('outEvUsd').textContent = (evUsd >= 0 ? '+' : '') + fmtUsd(evUsd) + ' expected profit';
+
+      document.getElementById('outStake').textContent = fmtUsd(stake);
+      document.getElementById('outKellyPct').textContent = (recFrac * 100).toFixed(2) + '% of bankroll';
+
+      const elEdge = document.getElementById('outEdge');
+      elEdge.textContent = (edgePct >= 0 ? '+' : '') + edgePct.toFixed(2) + '%';
+      elEdge.style.color = edgePct > 0 ? 'var(--green)' : 'var(--red)';
+      document.getElementById('outImplied').textContent = 'Eff. market implied: ' + (effPrice * 100).toFixed(2) + '%';
+
+      document.getElementById('outApr').textContent = (apr >= 0 ? '+' : '') + Math.round(apr).toLocaleString('en-US') + '%';
+      document.getElementById('outPayout').textContent = 'Gross win payout: ' + fmtUsd(shares);
+
+      document.getElementById('bEffPrice').textContent = '$' + effPrice.toFixed(4);
+      document.getElementById('bShares').textContent = shares.toFixed(2) + ' shares';
+      document.getElementById('bWinNet').textContent = '+' + fmtUsd(winNet);
+      document.getElementById('bLoseNet').textContent = '-' + fmtUsd(stake);
+      document.getElementById('bFullKelly').textContent = (fullKelly * 100).toFixed(2) + '%';
+
+      const box = document.getElementById('evVerdict');
+      if (evPct <= 0) {
+        box.className = 'alert bad';
+        box.textContent = 'NEGATIVE EV (-' + Math.abs(evPct).toFixed(2) + '%): Market price already exceeds your estimated true probability after slippage. Optimal bet size = $0.';
+      } else if (edgePct < 3) {
+        box.className = 'alert warn';
+        box.textContent = 'THIN EDGE (+' + edgePct.toFixed(2) + '%): Positive EV but sensitive to estimation error or orderbook slippage. Keep sizing small (Quarter-Kelly: ' + fmtUsd(stake) + ').';
+      } else {
+        box.className = 'alert ok';
+        box.textContent = 'STRONG +EV SETUP (+' + evPct.toFixed(2) + '% ROI / ~' + Math.round(apr) + '% APR): Deploy ' + fmtUsd(stake) + ' (' + (recFrac * 100).toFixed(1) + '% of bankroll) for +' + fmtUsd(evUsd) + ' expected value.';
+      }
+    }
+
+    function renderLegs() {
+      const box = document.getElementById('legsContainer');
+      box.innerHTML = '';
+      legs.forEach((l, i) => {
+        const row = document.createElement('div');
+        row.className = 'leg-row';
+        row.innerHTML =
+          '<input value="' + l.name.replace(/"/g, '&quot;') + '" data-i="' + i + '" data-k="name" />' +
+          '<input type="number" min="0.01" max="0.99" step="0.01" value="' + l.price + '" data-i="' + i + '" data-k="price" />' +
+          '<button class="btn btn-danger" data-del="' + i + '">✕</button>';
+        box.appendChild(row);
+      });
+      box.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const idx = Number(e.target.dataset.i);
+          const k = e.target.dataset.k;
+          legs[idx][k] = k === 'name' ? e.target.value : Number(e.target.value || 0);
+          calcArb();
+        });
+      });
+      box.querySelectorAll('[data-del]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          if (legs.length <= 2) return;
+          legs.splice(Number(e.target.dataset.del), 1);
+          renderLegs();
+          calcArb();
+        });
+      });
+    }
+
+    function calcArb() {
+      const cap = Math.max(0, num('arbCapital'));
+      const sum = legs.reduce((s, l) => s + Math.max(0, Number(l.price || 0)), 0);
+      const guaranteedPayout = sum > 0 ? cap / sum : 0;
+      const profit = guaranteedPayout - cap;
+      const roi = cap > 0 ? (profit / cap) * 100 : 0;
+
+      const elSum = document.getElementById('arbSum');
+      elSum.textContent = '$' + sum.toFixed(4);
+      elSum.style.color = sum < 1 ? 'var(--green)' : 'var(--red)';
+
+      const elRoi = document.getElementById('arbRoi');
+      elRoi.textContent = (roi >= 0 ? '+' : '') + roi.toFixed(2) + '%';
+      elRoi.style.color = roi > 0 ? 'var(--green)' : 'var(--red)';
+      document.getElementById('arbProfit').textContent = (profit >= 0 ? '+' : '') + fmtUsd(profit) + ' guaranteed payout delta';
+
+      const list = document.getElementById('arbAllocList');
+      list.innerHTML = '';
+      legs.forEach((l) => {
+        const alloc = sum > 0 ? cap * (l.price / sum) : 0;
+        const div = document.createElement('div');
+        div.className = 'breakdown';
+        div.innerHTML = '<span>' + l.name + ' (@$' + Number(l.price).toFixed(2) + ')</span><strong>Buy ' + fmtUsd(alloc) + ' (' + guaranteedPayout.toFixed(1) + ' sh)</strong>';
+        list.appendChild(div);
+      });
+
+      const v = document.getElementById('arbVerdict');
+      if (sum < 0.995) {
+        v.className = 'alert ok';
+        v.textContent = 'ARBITRAGE DETECTED: Buying all legs costs $' + sum.toFixed(4) + ' for a guaranteed $1.00 payout (+' + roi.toFixed(2) + '% risk-free before gas/slippage).';
+      } else {
+        v.className = 'alert bad';
+        v.textContent = 'NO ARBITRAGE: Sum of YES prices is $' + sum.toFixed(4) + ' (overround vig of ' + ((sum - 1) * 100).toFixed(2) + '%).';
+      }
+    }
+
+    function getJournal() {
+      return JSON.parse(localStorage.getItem('polyedge_journal') || '[]');
+    }
+
+    function renderJournal() {
+      const rows = getJournal();
+      const tbody = document.getElementById('journalBody');
+      tbody.innerHTML = '';
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted)">No saved setups yet. Calculate an EV setup and click "Save to Trade Journal".</td></tr>';
+        return;
+      }
+      rows.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><strong>' + r.label + '</strong></td>' +
+          '<td>$' + Number(r.price).toFixed(2) + '</td>' +
+          '<td>' + r.trueProb + '%</td>' +
+          '<td style="color:' + (Number(r.evPct) >= 0 ? 'var(--green)' : 'var(--red)') + '">' + r.evPct + '%</td>' +
+          '<td>$' + r.stake + '</td>' +
+          '<td>' + r.apr + '%</td>' +
+          '<td><button class="btn btn-danger btn-sm" data-jdel="' + idx + '">✕</button></td>';
+        tbody.appendChild(tr);
+      });
+      tbody.querySelectorAll('[data-jdel]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          const arr = getJournal();
+          arr.splice(Number(e.target.dataset.jdel), 1);
+          localStorage.setItem('polyedge_journal', JSON.stringify(arr));
+          renderJournal();
+        });
+      });
+    }
+
+    document.getElementById('saveJournalBtn').addEventListener('click', () => {
+      const arr = getJournal();
+      if (!isPro && arr.length >= FREE_JOURNAL_LIMIT) {
+        openProModal();
+        return;
+      }
+      arr.unshift({ ...lastCalc, savedAt: new Date().toISOString() });
+      localStorage.setItem('polyedge_journal', JSON.stringify(arr));
+      alert('Saved to Trade Journal!');
+    });
+
+    document.getElementById('clearJournalBtn').addEventListener('click', () => {
+      localStorage.removeItem('polyedge_journal');
+      renderJournal();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (!isPro) return openProModal();
+      const arr = getJournal();
+      const rows = [['Market', 'Price', 'TrueProbPct', 'EVPct', 'RecStakeUSD', 'APR', 'SavedAt']];
+      arr.forEach((r) => rows.push([r.label, r.price, r.trueProb, r.evPct, r.stake, r.apr, r.savedAt]));
+      const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'polyedge-trade-journal.csv';
+      a.click();
+    });
+
+    document.getElementById('shareEvBtn').addEventListener('click', (e) => {
+      const qs = new URLSearchParams({
+        l: document.getElementById('evLabel').value,
+        p: document.getElementById('mktPrice').value,
+        t: document.getElementById('trueProb').value,
+        b: document.getElementById('bankroll').value,
+        k: document.getElementById('kellyMult').value,
+        d: document.getElementById('daysLeft').value,
+        f: document.getElementById('feeBuffer').value
+      });
+      navigator.clipboard.writeText(location.origin + location.pathname + '#' + qs.toString()).then(() => {
+        e.target.textContent = 'Link Copied ✓';
+        setTimeout(() => { e.target.textContent = 'Copy Shareable Setup Link'; }, 1800);
+      });
+    });
+
+    document.getElementById('addLegBtn').addEventListener('click', () => {
+      legs.push({ name: 'Outcome ' + String.fromCharCode(65 + legs.length), price: 0.10 });
+      renderLegs();
+      calcArb();
+    });
+
+    ['evLabel','mktPrice','trueProb','bankroll','kellyMult','daysLeft','feeBuffer'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', calcEV);
+    });
+    document.getElementById('arbCapital').addEventListener('input', calcArb);
+
+    function openProModal() {
+      const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+      document.getElementById('proQrSlot').innerHTML = OfflineQR.toSvg(OWNER_BSC, { quiet: 2 });
+      const ghBase = ['https:', '', 'github.com', 'vutantai95', 'paydesk-tools', 'issues', 'new'].join('/');
+      const qs = new URLSearchParams({
+        title: '[ORDER] PEPRO ' + rand,
+        labels: 'order',
+        body: 'Product: PolyEdge Calc PRO ($3 USDT BEP20)\nOrder Ref: PEPRO ' + rand + '\nBSC TxHash (0x...): '
+      });
+      document.getElementById('ghOrderLink').href = ghBase + '?' + qs.toString();
+      document.getElementById('proModal').classList.add('open');
+    }
+    function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
+    document.getElementById('proBtn').addEventListener('click', openProModal);
+
+    document.getElementById('activateKeyBtn').addEventListener('click', () => {
+      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+      const msg = document.getElementById('keyMsg');
+      if (verifyKey(key)) {
+        localStorage.setItem('vietbill_pro_key', key);
+        isPro = true;
+        applyProState();
+        msg.style.color = '#047857';
+        msg.textContent = 'PRO Activated! Unlimited Trade Journal & CSV export unlocked.';
+      } else {
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Invalid License Key. Expected format: PEPRO-XXXX-XXXX-XXXX.';
+      }
+    });
+
+    if (location.hash.length > 1) {
+      try {
+        const qs = new URLSearchParams(location.hash.slice(1));
+        if (qs.has('l')) document.getElementById('evLabel').value = qs.get('l');
+        if (qs.has('p')) document.getElementById('mktPrice').value = qs.get('p');
+        if (qs.has('t')) document.getElementById('trueProb').value = qs.get('t');
+        if (qs.has('b')) document.getElementById('bankroll').value = qs.get('b');
+        if (qs.has('k')) document.getElementById('kellyMult').value = qs.get('k');
+        if (qs.has('d')) document.getElementById('daysLeft').value = qs.get('d');
+        if (qs.has('f')) document.getElementById('feeBuffer').value = qs.get('f');
+      } catch (e) {}
+    }
+
+    applyProState();
+    calcEV();
+    renderLegs();
+    calcArb();
+  </script>
+</body>
+</html>
