@@ -88,6 +88,8 @@ def detect_prefix(text: str) -> str:
     up = text.upper()
     if "ALLPRO" in up:
         return "ALLPRO"
+    if "SWPRO" in up or "SHORTSWAVE" in up:
+        return "SWPRO"
     if "BFPRO" in up or "BEATFORGE" in up:
         return "BFPRO"
     if "PEPRO" in up or "POLYEDGE" in up:

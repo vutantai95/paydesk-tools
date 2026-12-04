@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShortsWave Studio — Free Audio-to-Video Waveform &amp; Hook Caption Generator (.WEBM)</title>
+  <meta name="description" content="Turn any .WAV/.MP3 beat, podcast clip, or voiceover into a 9:16 TikTok, YouTube Shorts, or Reels video with animated audio waveforms and bold hook captions — 100% offline in your browser." />
+  <style>
+    :root {
+      --bg: #080d1a; --panel: #11192e; --panel-2: #18233f; --border: rgba(148,163,184,0.2);
+      --text: #f1f5f9; --muted: #94a3b8; --cyan: #22d3ee; --green: #10b981; --amber: #f59e0b; --pink: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #1e1b4b 0%, var(--bg) 50%);
+      color: var(--text); line-height: 1.5; min-height: 100vh;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    .topbar {
+      background: rgba(8,13,26,0.92); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar a { color: var(--muted); font-size: 0.88rem; }
+    .topbar a:hover { color: #fff; }
+    .pro-pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      border: none; background: var(--amber); color: #1c1917;
+    }
+    .pro-pill.unlocked { background: var(--green); color: #052e16; }
+
+    .layout {
+      max-width: 1240px; margin: 20px auto; padding: 0 16px 56px;
+      display: grid; grid-template-columns: 440px 1fr; gap: 22px; align-items: start;
+    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: rgba(17,25,46,0.92); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .card h2 { font-size: 0.98rem; font-weight: 850; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0b1224; color: #fff; font-size: 0.88rem; font-family: inherit;
+    }
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+    .theme-btn {
+      padding: 8px 6px; border-radius: 9px; border: 1.5px solid var(--border);
+      background: #0b1224; color: var(--text); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .theme-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,0.12); }
+
+    .stage-panel { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .toolbar { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      padding: 9px 15px; border-radius: 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer;
+      border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-pink { background: var(--pink); color: #fff; }
+    .btn-cyan { background: var(--cyan); color: #041322; }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    .canvas-frame {
+      background: #050914; border: 1.5px solid rgba(34,211,238,0.35); border-radius: 18px;
+      padding: 10px; box-shadow: 0 18px 46px rgba(0,0,0,0.45); max-width: 100%;
+    }
+    canvas { display: block; max-width: 100%; max-height: 620px; width: auto; height: auto; border-radius: 12px; }
+    .status { font-size: 0.85rem; color: var(--cyan); text-align: center; min-height: 22px; font-weight: 600; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(8,13,26,0.82); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; color: #0f172a; border-radius: 16px; max-width: 470px; width: 100%; padding: 22px; }
+    .qr-slot { width: 132px; height: 132px; flex-shrink: 0; background: #fff; padding: 4px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .qr-slot img { width: 100%; height: 100%; display: block; }
+    .addr-code { font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; word-break: break-all; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px; border-radius: 6px; margin: 5px 0; }
+    footer { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 16px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <strong style="color:#fff">ShortsWave Studio</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../beatforge/index.html">BeatForge (Make .WAV)</a>
+      <a href="../../services/index.html">Custom Services</a>
+    </div>
+    <button class="pro-pill" id="proBtn">Unlock PRO — 49.000đ ($2 USDT)</button>
+  </div>
+
+  <main class="layout">
+    <section class="card">
+      <h2>1. Audio Source (.WAV / .MP3 / Built-in Synth)</h2>
+      <div class="field">
+        <label>Upload Audio File (or use BeatForge .WAV)</label>
+        <input type="file" id="audioUpload" accept="audio/*" />
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:12px">
+        No audio file handy? Click <strong>Preview</strong> or <strong>Export Video</strong> to use our built-in copyright-free Synthwave demo beat automatically, or compose one in <a href="../beatforge/index.html">BeatForge Studio</a>.
+      </div>
+
+      <h2>2. Visual Style &amp; Format</h2>
+      <div class="row2">
+        <div class="field">
+          <label>Aspect Ratio</label>
+          <select id="ratioSelect">
+            <option value="9:16" selected>9:16 Vertical (TikTok / Shorts / Reels)</option>
+            <option value="1:1">1:1 Square (Instagram / X)</option>
+            <option value="16:9">16:9 Widescreen (YouTube)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Visualizer Style</label>
+          <select id="vizStyle">
+            <option value="bars">Neon Mirror Bars</option>
+            <option value="circle">Orbital Ring Pulse</option>
+            <option value="wave">Laser Oscilloscope</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Color Theme</label>
+        <div class="theme-grid" id="themeGrid">
+          <button class="theme-btn active" data-theme="cyber">Cyber Cyan</button>
+          <button class="theme-btn" data-theme="sunset">Sunset Pink</button>
+          <button class="theme-btn" data-theme="emerald">Matrix Green</button>
+          <button class="theme-btn" data-theme="gold">Luxury Gold (PRO)</button>
+          <button class="theme-btn" data-theme="crimson">Crimson Fire (PRO)</button>
+          <button class="theme-btn" data-theme="arctic">Arctic Frost (PRO)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Custom Background Image (PRO)</label>
+        <input type="file" id="bgUpload" accept="image/*" />
+      </div>
+
+      <h2>3. Viral Hook &amp; Timed Captions</h2>
+      <div class="field">
+        <label>Top Badge / Channel Handle</label>
+        <input id="badgeText" value="@YOURCHANNEL • ROYALTY-FREE SOUND" />
+      </div>
+      <div class="field">
+        <label>Main Hook Title</label>
+        <input id="hookTitle" value="3 HABITS THAT DOUBLE YOUR FOCUS" />
+      </div>
+      <div class="field">
+        <label>Rotating Subtitle Lines (1 line per ~3 seconds)</label>
+        <textarea id="captionsInput" rows="4">Start with a 90-minute deep work block before checking messages.
+Keep instrumental beats at 80–110 BPM with zero distracting lyrics.
+Ship one small finished output every single day.
+Follow for more daily creator tools and sound packs!</textarea>
+      </div>
+      <div class="field">
+        <label>Demo Export Duration (seconds, if no file uploaded)</label>
+        <input type="number" id="demoDur" value="10" min="4" max="30" />
+      </div>
+    </section>
+
+    <section class="stage-panel">
+      <div class="toolbar">
+        <button class="btn btn-green" id="previewBtn">▶ Preview Animation</button>
+        <button class="btn btn-pink" id="recordBtn">● Record &amp; Export Video (.WEBM)</button>
+        <button class="btn btn-outline" id="snapshotBtn">Save Cover Frame (.PNG)</button>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="videoCanvas" width="540" height="960"></canvas>
+      </div>
+      <div class="status" id="statusText">Ready — Upload an audio track or click Preview / Record to test with the built-in synth loop.</div>
+    </section>
+  </main>
+
+  <!-- PRO MODAL -->
+  <div class="modal-backdrop" id="proModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:1.1rem">Unlock ShortsWave PRO — 49.000đ ($2 USDT)</h3>
+        <button class="btn btn-outline btn-sm" style="color:#0f172a;border-color:#cbd5e1" onclick="closeProModal()">✕</button>
+      </div>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:10px">
+        One-time lifetime unlock: <strong>Zero watermark on exported videos</strong>, custom background image upload, 3 extra Pro visual themes, plus PRO across all PayDesk Studio tools.
+      </p>
+      <div style="display:flex;gap:12px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:10px">
+        <div class="qr-slot"><img id="vietqrPayImg" alt="VietQR PRO" /></div>
+        <div style="min-width:0;flex:1;font-size:0.78rem">
+          <strong>VNĐ (VietQR Techcombank):</strong>
+          <div>STK: <code>1903 6495 3080 11</code> (VU TAN TAI)</div>
+          <div id="proOrderMemo" style="color:#0f766e;font-weight:700">49.000đ • CK: SWPRO</div>
+          <div style="margin-top:6px"><strong style="color:#92400e">Or $2 USDT (BEP20 / BSC):</strong></div>
+          <div class="addr-code">0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" style="color:#0f172a;border-color:#cbd5e1" onclick="navigator.clipboard.writeText('0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB');this.textContent='Copied ✓'">Copy BSC</button>
+            <a id="ghOrderLink" class="btn btn-green btn-sm" target="_blank" rel="noopener">Submit Order / TxHash</a>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="licenseInput" style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="SWPRO-XXXX-XXXX-XXXX" />
+        <button class="btn btn-green btn-sm" id="activateKeyBtn">Activate</button>
+      </div>
+      <div id="keyMsg" style="font-size:0.8rem;margin-top:6px"></div>
+    </div>
+  </div>
+
+  <footer>
+    ShortsWave Studio by <a href="../../index.html">PayDesk Studio</a> • 100% browser Canvas + MediaRecorder video renderer • Zero cloud uploads
+  </footer>
+
+  <script src="../../assets/qr.js"></script>
+  <script src="../../assets/vietqr-emv-browser.js"></script>
+  <script>
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const SALT = 'PAYDESK2026SALT';
+    const PRO_THEMES = new Set(['gold', 'crimson', 'arctic']);
+
+    function computeCheck(body) {
+      let h1 = 2166136261 >>> 0, h2 = 0x9E3779B9 >>> 0;
+      const str = body + SALT;
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul((h1 ^ c) >>> 0, 16777619) >>> 0;
+        h2 = (((h2 << 5) ^ (h2 >>> 3) ^ Math.imul(c, i + 17)) >>> 0);
+      }
+      let mixed = (h1 ^ h2) >>> 0, out = '';
+      for (let i = 0; i < 4; i++) {
+        out += ALPHABET[mixed % ALPHABET.length];
+        mixed = (Math.floor(mixed / ALPHABET.length) ^ 0x5A3C) >>> 0;
+      }
+      return out;
+    }
+    function verifyKey(raw) {
+      const parts = (raw || '').trim().toUpperCase().split('-');
+      if (parts.length !== 4) return false;
+      const [prefix, p1, p2, chk] = parts;
+      if (!['SWPRO', 'BFPRO', 'PEPRO', 'CIPRO', 'VBPRO', 'QRPRO', 'BULKPRO', 'ALLPRO'].includes(prefix)) return false;
+      if (p1.length !== 4 || p2.length !== 4 || chk.length !== 4) return false;
+      return computeCheck(prefix + '-' + p1 + '-' + p2) === chk;
+    }
+
+    let isPro = verifyKey(localStorage.getItem('vietbill_pro_key') || '');
+    function applyProState() {
+      const b = document.getElementById('proBtn');
+      if (isPro) { b.textContent = '✓ PRO Unlocked (No Watermark)'; b.classList.add('unlocked'); }
+      else { b.textContent = 'Unlock PRO — 49.000đ ($2 USDT)'; b.classList.remove('unlocked'); }
+    }
+
+    const THEMES = {
+      cyber:   { bg1: '#09152e', bg2: '#050814', c1: '#22d3ee', c2: '#a78bfa', text: '#ffffff' },
+      sunset:  { bg1: '#3b0764', bg2: '#0f0720', c1: '#f43f5e', c2: '#fb923c', text: '#ffffff' },
+      emerald: { bg1: '#042f2e', bg2: '#021210', c1: '#10b981', c2: '#34d399', text: '#ecfdf5' },
+      gold:    { bg1: '#271a04', bg2: '#0c0a09', c1: '#fbbf24', c2: '#f59e0b', text: '#fef3c7' },
+      crimson: { bg1: '#450a0a', bg2: '#0c0505', c1: '#ef4444', c2: '#f97316', text: '#fff1f2' },
+      arctic:  { bg1: '#0c4a6e', bg2: '#082f49', c1: '#7dd3fc', c2: '#e0f2fe', text: '#ffffff' }
+    };
+
+    const canvas = document.getElementById('videoCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentTheme = 'cyber';
+    let bgImage = null;
+    let uploadedAudioBuffer = null;
+
+    let audioCtx = null, analyser = null, activeSource = null, demoTimer = null;
+    let isPlaying = false, isRecording = false, mediaRecorder = null, recordedChunks = [];
+    let playStartTs = 0, playTotalDur = 10;
+
+    const particles = Array.from({ length: 36 }, () => ({
+      x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 2.5, vy: 0.02 + Math.random() * 0.05
+    }));
+
+    function updateCanvasSize() {
+      const r = document.getElementById('ratioSelect').value;
+      if (r === '9:16') { canvas.width = 540; canvas.height = 960; }
+      else if (r === '1:1') { canvas.width = 720; canvas.height = 720; }
+      else { canvas.width = 960; canvas.height = 540; }
+    }
+
+    function wrapText(context, text, x, y, maxWidth, lineHeight) {
+      const words = String(text || '').split(/\s+/);
+      let line = '';
+      const lines = [];
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (context.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      const startY = y - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((l, i) => context.fillText(l, x, startY + i * lineHeight));
+    }
+
+    function drawFrame(nowMs) {
+      const W = canvas.width, H = canvas.height;
+      const th = THEMES[currentTheme] || THEMES.cyber;
+      const elapsed = isPlaying ? (performance.now() - playStartTs) / 1000 : (nowMs / 1000) % 12;
+      const progress = isPlaying ? Math.min(1, elapsed / Math.max(1, playTotalDur)) : 0.35;
+
+      // Background gradient or image
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, th.bg1);
+      grad.addColorStop(1, th.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      if (bgImage) {
+        ctx.save();
+        ctx.globalAlpha = 0.38;
+        const scale = Math.max(W / bgImage.width, H / bgImage.height);
+        const dw = bgImage.width * scale, dh = bgImage.height * scale;
+        ctx.drawImage(bgImage, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        ctx.restore();
+      }
+
+      // Floating neon dust
+      ctx.fillStyle = th.c1;
+      for (const p of particles) {
+        p.y -= p.vy * 0.016;
+        if (p.y < 0) { p.y = 1; p.x = Math.random(); }
+        ctx.globalAlpha = 0.25;
+        ctx.beginPath(); ctx.arc(p.x * W, p.y * H, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Audio frequency array (live analyser or animated idle fallback)
+      const bins = 48;
+      const freq = new Uint8Array(bins);
+      if (analyser && isPlaying) {
+        const raw = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(raw);
+        for (let i = 0; i < bins; i++) freq[i] = raw[Math.floor((i / bins) * (raw.length * 0.7))];
+      } else {
+        for (let i = 0; i < bins; i++) {
+          freq[i] = Math.floor(70 + Math.sin(nowMs * 0.005 + i * 0.35) * 55 + Math.cos(nowMs * 0.003 + i * 0.18) * 35);
+        }
+      }
+
+      // Top badge
+      const badge = document.getElementById('badgeText').value.trim();
+      if (badge) {
+        ctx.font = '800 ' + Math.round(W * 0.028) + 'px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = th.c1;
+        ctx.fillText(badge, W / 2, H * 0.11);
+      }
+
+      // Main Hook Title
+      const hook = document.getElementById('hookTitle').value.trim();
+      ctx.font = '900 ' + Math.round(W * 0.068) + 'px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = th.text;
+      ctx.shadowColor = th.c1;
+      ctx.shadowBlur = 14;
+      wrapText(ctx, hook, W / 2, H * 0.22, W * 0.84, Math.round(W * 0.082));
+      ctx.shadowBlur = 0;
+
+      // Visualizer center
+      const vizStyle = document.getElementById('vizStyle').value;
+      const cy = H * 0.50;
+      if (vizStyle === 'bars') {
+        const totalW = W * 0.78;
+        const barW = totalW / bins;
+        const startX = (W - totalW) / 2;
+        for (let i = 0; i < bins; i++) {
+          const val = freq[i] / 255;
+          const bh = Math.max(8, val * (H * 0.22));
+          ctx.fillStyle = i % 2 === 0 ? th.c1 : th.c2;
+          ctx.fillRect(startX + i * barW + 2, cy - bh / 2, Math.max(3, barW - 4), bh);
+        }
+      } else if (vizStyle === 'circle') {
+        const baseR = Math.min(W, H) * 0.15;
+        ctx.save();
+        ctx.translate(W / 2, cy);
+        for (let i = 0; i < bins; i++) {
+          const a = (i / bins) * Math.PI * 2;
+          const len = 10 + (freq[i] / 255) * (Math.min(W, H) * 0.12);
+          ctx.strokeStyle = i % 2 === 0 ? th.c1 : th.c2;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * baseR, Math.sin(a) * baseR);
+          ctx.lineTo(Math.cos(a) * (baseR + len), Math.sin(a) * (baseR + len));
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.strokeStyle = th.c1;
+        ctx.lineWidth = 4;
+        ctx.shadowColor = th.c1; ctx.shadowBlur = 12;
+        for (let i = 0; i < bins; i++) {
+          const x = W * 0.1 + (i / (bins - 1)) * (W * 0.8);
+          const y = cy + ((freq[i] - 128) / 128) * (H * 0.13);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      // Timed Captions Box
+      const capLines = document.getElementById('captionsInput').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+      if (capLines.length) {
+        const capIdx = Math.floor(elapsed / 3) % capLines.length;
+        const capText = capLines[capIdx];
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        const boxH = H * 0.14;
+        const boxY = H * 0.72;
+        ctx.fillRect(W * 0.08, boxY - boxH / 2, W * 0.84, boxH);
+        ctx.strokeStyle = th.c2;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(W * 0.08, boxY - boxH / 2, W * 0.84, boxH);
+
+        ctx.font = '700 ' + Math.round(W * 0.04) + 'px -apple-system, sans-serif';
+        ctx.fillStyle = th.text;
+        ctx.textAlign = 'center';
+        wrapText(ctx, capText, W / 2, boxY, W * 0.76, Math.round(W * 0.052));
+      }
+
+      // Progress bar
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(W * 0.1, H * 0.86, W * 0.8, 6);
+      ctx.fillStyle = th.c1;
+      ctx.fillRect(W * 0.1, H * 0.86, W * 0.8 * progress, 6);
+
+      // Watermark (free tier)
+      if (!isPro) {
+        ctx.font = '700 ' + Math.round(W * 0.024) + 'px -apple-system, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.58)';
+        ctx.textAlign = 'center';
+        ctx.fillText('Made free with ShortsWave — PayDesk Studio', W / 2, H * 0.94);
+      }
+    }
+
+    function animate(ts) {
+      drawFrame(ts);
+      requestAnimationFrame(animate);
+    }
+
+    function stopAudio() {
+      isPlaying = false;
+      if (activeSource) { try { activeSource.stop(); } catch (e) {} activeSource = null; }
+      if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+      document.getElementById('previewBtn').textContent = '▶ Preview Animation';
+    }
+
+    function playDemoSynth(ctxAudio, destNode, durSec) {
+      let step = 0;
+      const notes = [110, 130.81, 146.83, 164.81, 196.0, 220.0];
+      const fire = () => {
+        const t = ctxAudio.currentTime;
+        if (step % 4 === 0) {
+          const osc = ctxAudio.createOscillator();
+          const g = ctxAudio.createGain();
+          osc.frequency.setValueAtTime(140, t);
+          osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+          g.gain.setValueAtTime(0.55, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(g); g.connect(destNode);
+          osc.start(t); osc.stop(t + 0.24);
+        }
+        const osc2 = ctxAudio.createOscillator();
+        const g2 = ctxAudio.createGain();
+        osc2.type = 'sawtooth';
+        const flt = ctxAudio.createBiquadFilter();
+        flt.type = 'lowpass'; flt.frequency.setValueAtTime(1100, t);
+        osc2.frequency.setValueAtTime(notes[(step * 3) % notes.length] * 2, t);
+        g2.gain.setValueAtTime(0.16, t);
+        g2.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc2.connect(flt); flt.connect(g2); g2.connect(destNode);
+        osc2.start(t); osc2.stop(t + 0.2);
+        step++;
+      };
+      fire();
+      demoTimer = setInterval(fire, 145);
+      setTimeout(() => {
+        stopAudio();
+        if (isRecording && mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+      }, durSec * 1000);
+    }
+
+    async function startPlayback(withRecord) {
+      if (isPlaying) {
+        stopAudio();
+        if (isRecording && mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+        return;
+      }
+
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      const streamDest = audioCtx.createMediaStreamDestination();
+      analyser.connect(audioCtx.destination);
+      analyser.connect(streamDest);
+
+      playStartTs = performance.now();
+      isPlaying = true;
+      document.getElementById('previewBtn').textContent = '■ Stop Preview';
+
+      if (withRecord) {
+        isRecording = true;
+        recordedChunks = [];
+        const canvasStream = canvas.captureStream(30);
+        const combined = new MediaStream([...canvasStream.getVideoTracks(), ...streamDest.stream.getAudioTracks()]);
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : 'video/webm';
+        mediaRecorder = new MediaRecorder(combined, { mimeType: mime, videoBitsPerSecond: 3500000 });
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          isRecording = false;
+          document.getElementById('recordBtn').textContent = '● Record & Export Video (.WEBM)';
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'shortswave-' + currentTheme + '-' + Date.now() + '.webm';
+          a.click();
+          document.getElementById('statusText').textContent = 'Exported ' + a.download + ' (' + (blob.size / 1024 / 1024).toFixed(2) + ' MB ✓)';
+        };
+        mediaRecorder.start();
+        document.getElementById('recordBtn').textContent = '■ Stop & Save Video';
+      }
+
+      if (uploadedAudioBuffer) {
+        playTotalDur = uploadedAudioBuffer.duration;
+        document.getElementById('statusText').textContent = (withRecord ? 'Recording video (' : 'Playing audio (') + playTotalDur.toFixed(1) + 's)...';
+        const src = audioCtx.createBufferSource();
+        src.buffer = uploadedAudioBuffer;
+        src.connect(analyser);
+        src.onended = () => {
+          stopAudio();
+          if (isRecording && mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+        };
+        activeSource = src;
+        src.start();
+      } else {
+        playTotalDur = Math.max(4, Math.min(30, Number(document.getElementById('demoDur').value || 10)));
+        document.getElementById('statusText').textContent = (withRecord ? 'Recording built-in synth video (' : 'Playing built-in synth preview (') + playTotalDur + 's)...';
+        playDemoSynth(audioCtx, analyser, playTotalDur);
+      }
+    }
+
+    document.getElementById('audioUpload').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('statusText').textContent = 'Decoding audio file locally...';
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const arr = await file.arrayBuffer();
+      uploadedAudioBuffer = await audioCtx.decodeAudioData(arr);
+      document.getElementById('statusText').textContent = 'Loaded "' + file.name + '" (' + uploadedAudioBuffer.duration.toFixed(1) + 's) — Ready to Preview or Export .WEBM!';
+    });
+
+    document.getElementById('bgUpload').addEventListener('change', (e) => {
+      if (!isPro) { e.target.value = ''; openProModal(); return; }
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => { bgImage = img; };
+      img.src = URL.createObjectURL(file);
+    });
+
+    document.querySelectorAll('#themeGrid .theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.theme;
+        if (PRO_THEMES.has(t) && !isPro) { openProModal(); return; }
+        document.querySelectorAll('#themeGrid .theme-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTheme = t;
+      });
+    });
+
+    document.getElementById('ratioSelect').addEventListener('change', updateCanvasSize);
+    document.getElementById('previewBtn').addEventListener('click', () => startPlayback(false));
+    document.getElementById('recordBtn').addEventListener('click', () => startPlayback(true));
+    document.getElementById('snapshotBtn').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'shortswave-cover.png';
+      a.click();
+    });
+
+    function openProModal() {
+      const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const memo = 'SWPRO ' + rand;
+      document.getElementById('proOrderMemo').textContent = '49.000đ • CK: ' + memo;
+      document.getElementById('vietqrPayImg').src = VietQrOffline.toSvgDataUri('TCB', '19036495308011', 49000, memo);
+      const ghNew = ['https:', '', 'github.com', 'vutantai95', 'paydesk-tools', 'issues', 'new'].join('/');
+      document.getElementById('ghOrderLink').href = ghNew + '?' + new URLSearchParams({
+        title: '[ORDER] ' + memo,
+        labels: 'order',
+        body: 'Product: ShortsWave Studio PRO (49,000 VND / $2 USDT BEP20)\nOrder Ref: ' + memo + '\nPayment Method (VietQR or BSC TxHash 0x...): '
+      }).toString();
+      document.getElementById('proModal').classList.add('open');
+    }
+    function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
+    document.getElementById('proBtn').addEventListener('click', openProModal);
+
+    document.getElementById('activateKeyBtn').addEventListener('click', () => {
+      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+      const msg = document.getElementById('keyMsg');
+      if (verifyKey(key)) {
+        localStorage.setItem('vietbill_pro_key', key);
+        isPro = true;
+        applyProState();
+        msg.style.color = '#047857';
+        msg.textContent = 'PRO Activated! Watermark removed & custom background + Pro themes unlocked.';
+      } else {
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Invalid License Key. Expected format: SWPRO-XXXX-XXXX-XXXX.';
+      }
+    });
+
+    applyProState();
+    updateCanvasSize();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
