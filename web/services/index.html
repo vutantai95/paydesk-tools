@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dịch Vụ &amp; Giải Pháp Theo Yêu Cầu — PayDesk Studio</title>
+  <meta name="description" content="Nhận thiết kế công cụ nội bộ, script tự động hóa Excel/Telegram, mã nguồn White-Label VietQR/CryptoInvoice và Landing Page chuyển đổi cao. Bàn giao nhanh 24-72h." />
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #131c31; --panel-2: #1a2642; --border: rgba(148,163,184,0.2);
+      --text: #e2e8f0; --muted: #94a3b8; --green: #10b981; --blue: #38bdf8; --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 48%);
+      color: var(--text); line-height: 1.6; min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .topbar {
+      background: rgba(11,17,32,0.92); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar a { color: var(--muted); font-size: 0.88rem; }
+    .topbar a:hover { color: #fff; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+    .hero { text-align: center; max-width: 780px; margin: 0 auto 32px; }
+    .badge {
+      display: inline-block; font-size: 0.74rem; font-weight: 800; padding: 4px 12px; border-radius: 999px;
+      background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); margin-bottom: 12px;
+    }
+    .hero h1 { font-size: clamp(1.75rem, 3.5vw, 2.55rem); font-weight: 900; line-height: 1.2; margin-bottom: 12px; }
+    .hero p { color: var(--muted); font-size: 1rem; }
+
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 30px; }
+    @media (max-width: 880px) { .grid3 { grid-template-columns: 1fr; } }
+    .card {
+      background: rgba(19,28,49,0.92); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+    }
+    .card.featured { border-color: rgba(16,185,129,0.65); box-shadow: 0 12px 32px rgba(16,185,129,0.1); }
+    .pkg-tag { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue); }
+    .card.featured .pkg-tag { color: var(--green); }
+    .pkg-name { font-size: 1.2rem; font-weight: 850; margin: 6px 0; }
+    .pkg-price { font-size: 1.65rem; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .pkg-price span { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .pkg-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; font-size: 0.88rem; color: #cbd5e1; }
+    .pkg-list li::before { content: "✓ "; color: var(--green); font-weight: 900; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; border: 1px solid transparent; transition: transform .15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--green); color: #052e16; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    .two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+    .step-item { padding: 12px 14px; background: #0f172a; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; font-size: 0.88rem; }
+    .step-item strong { color: #6ee7b7; display: block; margin-bottom: 3px; }
+    .qr-box { text-align: center; background: #fff; color: #0f172a; border-radius: 14px; padding: 14px; margin-top: 12px; }
+    .qr-box img { width: 195px; max-width: 100%; border-radius: 8px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .pill {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .pill.active { background: var(--green); color: #052e16; border-color: var(--green); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+    .crypto-box {
+      margin-top: 12px; padding: 11px; border-radius: 10px; background: #0f172a;
+      border: 1px solid rgba(245,158,11,0.35); font-size: 0.8rem;
+    }
+    footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <strong style="color:#fff">PayDesk Studio — Services</strong>
+      <a href="../index.html">← Trang chủ</a>
+      <a href="../tools/vietbulk/index.html">VietBulk QR</a>
+      <a href="../tools/crypto-invoice/index.html">CryptoInvoice</a>
+      <a href="../tools/polyedge/index.html">PolyEdge Calc</a>
+    </div>
+    <a class="btn btn-primary btn-sm" href="#checkout">Đặt cọc / Gửi yêu cầu</a>
+  </div>
+
+  <div class="container">
+    <section class="hero">
+      <span class="badge">PRODUCTIZED SERVICES • BÀN GIAO NHANH 24–72H</span>
+      <h1>Gói Giải Pháp &amp; Thiết Kế Công Cụ Riêng Cho Shop, Doanh Nghiệp &amp; Trader</h1>
+      <p>
+        Giá niêm yết minh bạch, bàn giao đầy đủ mã nguồn sạch (100% quyền sở hữu), không thu phí duy trì hàng tháng.
+        Phù hợp cho chủ shop TMĐT, nhà trọ/trung tâm giáo dục, freelancer và nhóm Web3 cần tự động hóa nhanh.
+      </p>
+    </section>
+
+    <section class="grid3">
+      <div class="card">
+        <div>
+          <div class="pkg-tag">GÓI 01 • TỰ ĐỘNG HÓA NHANH</div>
+          <div class="pkg-name">Script &amp; Bot Cá Nhân</div>
+          <div class="pkg-price">299.000đ <span>/ $15 USDT</span></div>
+          <p style="font-size:0.86rem;color:var(--muted)">Giải quyết gọn 1 tác vụ lặp đi lặp lại mỗi ngày bằng Python / Node.js / Google Apps Script.</p>
+          <ul class="pkg-list">
+            <li>Tự động hóa file Excel / CSV / Google Sheets</li>
+            <li>Bot thông báo Telegram / Discord / Webhook</li>
+            <li>Tool tách đơn, tính lương hoặc đối soát nhanh</li>
+            <li>Kèm hướng dẫn chạy 1-click &amp; bảo hành 14 ngày</li>
+            <li>Bàn giao trong 24–48 giờ</li>
+          </ul>
+        </div>
+        <button class="btn btn-secondary select-pkg-btn" data-pkg="Goi 1 - Automation Script" data-vnd="150000" data-full-vnd="299000" data-usdt="15" data-memo="SVCAUTO">Chọn Gói 1 (Cọc 50%)</button>
+      </div>
+
+      <div class="card featured">
+        <div>
+          <div class="pkg-tag">GÓI 02 • BÁN CHẠY NHẤT</div>
+          <div class="pkg-name">White-Label Source Pack</div>
+          <div class="pkg-price">499.000đ <span>/ $20 USDT</span></div>
+          <p style="font-size:0.86rem;color:var(--muted)">Sở hữu trọn bộ mã nguồn sạch gắn sẵn thương hiệu, logo &amp; tên miền riêng của bạn.</p>
+          <ul class="pkg-list">
+            <li>Toàn bộ bộ công cụ VietQR / CryptoInvoice / PolyEdge</li>
+            <li>Gắn sẵn Logo, màu thương hiệu &amp; tên miền riêng</li>
+            <li>Xóa hoàn toàn watermark &amp; giới hạn miễn phí</li>
+            <li>Chạy Static 100% offline — chi phí hosting $0/tháng</li>
+            <li>Giấy phép thương mại trọn đời (Commercial License)</li>
+          </ul>
+        </div>
+        <button class="btn btn-primary select-pkg-btn" data-pkg="Goi 2 - White-Label Pack" data-vnd="250000" data-full-vnd="499000" data-usdt="20" data-memo="SVCWL">Chọn Gói 2 (Cọc 50%)</button>
+      </div>
+
+      <div class="card">
+        <div>
+          <div class="pkg-tag">GÓI 03 • THIẾT KẾ TRỌN GÓI</div>
+          <div class="pkg-name">Micro-Tool / Landing Page Riêng</div>
+          <div class="pkg-price">990.000đ <span>/ $40 USDT</span></div>
+          <p style="font-size:0.86rem;color:var(--muted)">Thiết kế &amp; lập trình hoàn chỉnh 1 ứng dụng web nội bộ hoặc trang bán hàng chuẩn SEO.</p>
+          <ul class="pkg-list">
+            <li>Giao diện Responsive siêu nhanh trên Mobile &amp; PC</li>
+            <li>Tích hợp thanh toán VietQR động hoặc Crypto BEP20</li>
+            <li>Tối ưu SEO (Meta, OpenGraph, Sitemap) &amp; form nhận đơn</li>
+            <li>Deploy miễn phí lên GitHub Pages / Vercel / Cloudflare</li>
+            <li>Bàn giao trong 48–72 giờ + 3 lần chỉnh sửa miễn phí</li>
+          </ul>
+        </div>
+        <button class="btn btn-secondary select-pkg-btn" data-pkg="Goi 3 - Custom Web App" data-vnd="495000" data-full-vnd="990000" data-usdt="40" data-memo="SVCCUSTOM">Chọn Gói 3 (Cọc 50%)</button>
+      </div>
+    </section>
+
+    <section class="two-col" id="checkout">
+      <div class="card">
+        <h2 style="font-size:1.15rem;font-weight:800;margin-bottom:10px">Quy trình làm việc 3 bước minh bạch</h2>
+        <div class="step-item">
+          <strong>Bước 1 — Gửi mô tả yêu cầu (Miễn phí tư vấn)</strong>
+          Mô tả ngắn gọn bài toán hoặc công cụ bạn muốn làm qua form GitHub Issue hoặc Email. Nhận phản hồi xác nhận phạm vi &amp; thời gian bàn giao ngay trong ngày.
+        </div>
+        <div class="step-item">
+          <strong>Bước 2 — Đặt cọc 50% &amp; Xem bản Demo chạy thật</strong>
+          Thanh toán cọc 50% qua VietQR hoặc USDT (BEP20). Trong 24–72 giờ, bạn nhận link bản chạy thử trực tiếp để kiểm tra mọi tính năng.
+        </div>
+        <div class="step-item">
+          <strong>Bước 3 — Nghiệm thu, Tất toán &amp; Bàn giao toàn bộ mã nguồn</strong>
+          Chỉnh sửa theo góp ý của bạn cho tới khi ưng ý -> tất toán 50% còn lại -> nhận file nguồn đầy đủ + tài liệu triển khai.
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+          <a id="briefIssueBtn" class="btn btn-primary" target="_blank" rel="noopener">Gửi yêu cầu báo giá ngay →</a>
+          <a class="btn btn-secondary" href="mailto:vutantai95@gmail.com?subject=%5BPayDesk%20Services%5D%20Yeu%20cau%20bao%20gia">Trao đổi qua Email</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1.12rem;font-weight:800;margin-bottom:4px">Đặt cọc nhanh 50% (Hoặc thanh toán 100%)</h2>
+        <p style="font-size:0.84rem;color:var(--muted)" id="selectedLabel">Đang chọn: Gói 2 - White-Label Pack (Cọc 50%: 250.000đ)</p>
+        <div class="pills" id="pkgPills">
+          <button class="pill" data-pkg="Goi 1 - Automation Script" data-vnd="150000" data-usdt="7.5" data-memo="SVCAUTO">Cọc Gói 1 (150k)</button>
+          <button class="pill active" data-pkg="Goi 2 - White-Label Pack" data-vnd="250000" data-usdt="10" data-memo="SVCWL">Cọc Gói 2 (250k)</button>
+          <button class="pill" data-pkg="Goi 3 - Custom Web App" data-vnd="495000" data-usdt="20" data-memo="SVCCUSTOM">Cọc Gói 3 (495k)</button>
+        </div>
+        <div class="qr-box">
+          <img id="depQrImg" alt="VietQR Đặt cọc dịch vụ PayDesk Studio" />
+          <div style="font-weight:800;margin-top:6px">TECHCOMBANK • <span class="mono">1903 6495 3080 11</span></div>
+          <div style="font-size:0.84rem">Chủ TK: <strong>VU TAN TAI</strong></div>
+          <div style="font-size:0.8rem;color:#475569;margin-top:3px" id="depMemoHint">Nội dung CK: SVCWL</div>
+        </div>
+        <div class="crypto-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+            <strong style="color:#fbbf24" id="cryptoDepositTitle">Hoặc đặt cọc 10 USDT (BNB Smart Chain / BEP20):</strong>
+            <button class="btn btn-secondary btn-sm" id="copyWalletBtn">Copy ví</button>
+          </div>
+          <div class="mono">0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB</div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      PayDesk Studio • Giải pháp phần mềm gọn nhẹ &amp; minh bạch • Liên hệ: <code>vutantai95@gmail.com</code>
+    </footer>
+  </div>
+
+  <script src="../assets/qr.js"></script>
+  <script src="../assets/vietqr-emv-browser.js"></script>
+  <script>
+    const fmt = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0)) + ' đ';
+
+    function selectPackage(pkg, vnd, usdt, memo) {
+      document.getElementById('selectedLabel').textContent = 'Đang chọn: ' + pkg + ' (Cọc 50%: ' + fmt(vnd) + ' / ' + usdt + ' USDT)';
+      document.getElementById('depQrImg').src = VietQrOffline.toSvgDataUri('TCB', '19036495308011', vnd, memo);
+      document.getElementById('depMemoHint').textContent = 'Số tiền cọc: ' + fmt(vnd) + ' • Nội dung CK: ' + memo;
+      document.getElementById('cryptoDepositTitle').textContent = 'Hoặc đặt cọc ' + usdt + ' USDT (BNB Smart Chain / BEP20):';
+
+      const ghNew = ['https:', '', 'github.com', 'vutantai95', 'paydesk-tools', 'issues', 'new'].join('/');
+      document.getElementById('briefIssueBtn').href = ghNew + '?' + new URLSearchParams({
+        title: '[CUSTOM QUOTE] ' + pkg,
+        labels: 'custom-quote',
+        body: 'Gói quan tâm: ' + pkg + '\nMô tả chi tiết yêu cầu / quy trình mong muốn:\nThời gian mong muốn nhận bàn giao:\nKênh liên hệ (Email / Zalo / Telegram):\nMã giao dịch cọc (nếu đã chuyển): '
+      }).toString();
+    }
+
+    document.querySelectorAll('#pkgPills .pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pkgPills .pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectPackage(btn.dataset.pkg, Number(btn.dataset.vnd), btn.dataset.usdt, btn.dataset.memo);
+      });
+    });
+
+    document.querySelectorAll('.select-pkg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const memo = btn.dataset.memo;
+        const pill = document.querySelector('#pkgPills .pill[data-memo="' + memo + '"]');
+        if (pill) pill.click();
+        document.getElementById('checkout').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('copyWalletBtn').addEventListener('click', (e) => {
+      navigator.clipboard.writeText('0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB').then(() => {
+        e.target.textContent = 'Đã copy ✓';
+        setTimeout(() => { e.target.textContent = 'Copy ví'; }, 1600);
+      });
+    });
+
+    selectPackage('Goi 2 - White-Label Pack', 250000, '10', 'SVCWL');
+  </script>
+</body>
+</html>
