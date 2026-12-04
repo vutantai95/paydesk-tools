@@ -111,7 +111,8 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="ev">1. EV &amp; Kelly Sizing</button>
       <button class="tab-btn" data-tab="arb">2. Multi-Outcome Arbitrage</button>
-      <button class="tab-btn" data-tab="journal">3. Saved Trade Journal</button>
+      <button class="tab-btn" data-tab="xvenue">3. Cross-Venue Hedge (Poly vs Kalshi)</button>
+      <button class="tab-btn" data-tab="journal">4. Saved Trade Journal</button>
     </div>
 
     <!-- TAB 1: EV & KELLY -->
@@ -217,7 +218,57 @@
       </div>
     </section>
 
-    <!-- TAB 3: JOURNAL -->
+    <!-- TAB 3: CROSS-VENUE HEDGE (POLYMARKET VS KALSHI) -->
+    <section id="tab-xvenue" class="grid hidden">
+      <div class="card">
+        <h2>Cross-Venue Prices &amp; Fees (Venue A vs Venue B)</h2>
+        <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px">
+          Compare identical binary contracts across two prediction markets (e.g. Polymarket vs Kalshi). Automatically selects the cheaper hedge direction (YES A + NO B vs YES B + NO A) after per-venue fees.
+        </p>
+        <div class="row2">
+          <div class="field"><label>Venue A Name</label><input id="xvNameA" value="Polymarket" /></div>
+          <div class="field"><label>Venue B Name</label><input id="xvNameB" value="Kalshi" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Venue A YES Price ($0.01–$0.99)</label><input type="number" id="xvYesA" value="0.54" min="0.01" max="0.99" step="0.01" /></div>
+          <div class="field"><label>Venue B YES Price ($0.01–$0.99)</label><input type="number" id="xvYesB" value="0.62" min="0.01" max="0.99" step="0.01" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Venue A Fee / Slippage (%)</label><input type="number" id="xvFeeA" value="0.0" min="0" max="10" step="0.1" /></div>
+          <div class="field"><label>Venue B Fee / Slippage (%)</label><input type="number" id="xvFeeB" value="1.0" min="0" max="10" step="0.1" /></div>
+        </div>
+        <div class="field">
+          <label>Total Capital to Deploy Across Both Venues (USDC)</label>
+          <input type="number" id="xvCapital" value="1000" min="10" step="50" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+          <button class="btn btn-outline" id="copyXvBtn">Copy Cross-Venue Hedge Summary</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cross-Venue Hedge Allocation &amp; Net Spread</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Combined Effective Cost</div>
+            <div class="kpi-val" id="xvCost">$0.000</div>
+            <div class="kpi-sub" id="xvRawSpread">Raw YES spread: 0.0¢</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Net Hedged ROI</div>
+            <div class="kpi-val" id="xvRoi">0.00%</div>
+            <div class="kpi-sub" id="xvProfit">+$0.00 guaranteed net</div>
+          </div>
+        </div>
+        <div class="breakdown"><span>Optimal Strategy</span><strong id="xvDir" style="color:var(--blue)">—</strong></div>
+        <div class="breakdown"><span id="xvLegALabel">Venue A Allocation</span><strong id="xvStakeA">$0.00</strong></div>
+        <div class="breakdown"><span id="xvLegBLabel">Venue B Allocation</span><strong id="xvStakeB">$0.00</strong></div>
+        <div class="breakdown"><span>Guaranteed Resolution Payout</span><strong style="color:var(--green)" id="xvPayout">$0.00</strong></div>
+        <div class="alert ok" id="xvVerdict"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: JOURNAL -->
     <section id="tab-journal" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
         <h2 style="margin:0;border:none;padding:0">Saved EV &amp; Kelly Setups (Browser LocalStorage)</h2>
@@ -328,7 +379,7 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        ['ev', 'arb', 'journal'].forEach((t) => {
+        ['ev', 'arb', 'xvenue', 'journal'].forEach((t) => {
           document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
         });
         if (btn.dataset.tab === 'journal') renderJournal();
@@ -605,10 +656,90 @@
       } catch (e) {}
     }
 
+    function calcCrossVenue() {
+      const nameA = document.getElementById('xvNameA').value.trim() || 'Venue A';
+      const nameB = document.getElementById('xvNameB').value.trim() || 'Venue B';
+      const yesA = Math.min(0.995, Math.max(0.005, num('xvYesA')));
+      const yesB = Math.min(0.995, Math.max(0.005, num('xvYesB')));
+      const feeA = Math.max(0, num('xvFeeA')) / 100;
+      const feeB = Math.max(0, num('xvFeeB')) / 100;
+      const cap = Math.max(0, num('xvCapital'));
+
+      const noA = 1 - yesA;
+      const noB = 1 - yesB;
+      const c1A = yesA * (1 + feeA), c1B = noB * (1 + feeB), cost1 = c1A + c1B;
+      const c2B = yesB * (1 + feeB), c2A = noA * (1 + feeA), cost2 = c2A + c2B;
+
+      let dirText, legALbl, legBLbl, bestCost, legACost, legBCost;
+      if (cost1 <= cost2) {
+        dirText = 'Buy YES on ' + nameA + ' (@$' + yesA.toFixed(2) + ') + Buy NO on ' + nameB + ' (@$' + noB.toFixed(2) + ')';
+        legALbl = nameA + ' — Buy YES (@$' + yesA.toFixed(2) + ')';
+        legBLbl = nameB + ' — Buy NO (@$' + noB.toFixed(2) + ')';
+        bestCost = cost1; legACost = c1A; legBCost = c1B;
+      } else {
+        dirText = 'Buy YES on ' + nameB + ' (@$' + yesB.toFixed(2) + ') + Buy NO on ' + nameA + ' (@$' + noA.toFixed(2) + ')';
+        legALbl = nameA + ' — Buy NO (@$' + noA.toFixed(2) + ')';
+        legBLbl = nameB + ' — Buy YES (@$' + yesB.toFixed(2) + ')';
+        bestCost = cost2; legACost = c2A; legBCost = c2B;
+      }
+
+      const payout = bestCost > 0 ? cap / bestCost : 0;
+      const profit = payout - cap;
+      const roi = cap > 0 ? (profit / cap) * 100 : 0;
+      const stakeA = bestCost > 0 ? cap * (legACost / bestCost) : 0;
+      const stakeB = bestCost > 0 ? cap * (legBCost / bestCost) : 0;
+      const rawSpreadCents = Math.abs(yesA - yesB) * 100;
+
+      const elCost = document.getElementById('xvCost');
+      elCost.textContent = '$' + bestCost.toFixed(4);
+      elCost.style.color = bestCost < 1 ? 'var(--green)' : 'var(--red)';
+      document.getElementById('xvRawSpread').textContent = 'Raw YES spread: ' + rawSpreadCents.toFixed(1) + '¢';
+
+      const elRoi = document.getElementById('xvRoi');
+      elRoi.textContent = (roi >= 0 ? '+' : '') + roi.toFixed(2) + '%';
+      elRoi.style.color = roi > 0 ? 'var(--green)' : 'var(--red)';
+      document.getElementById('xvProfit').textContent = (profit >= 0 ? '+' : '') + fmtUsd(profit) + ' guaranteed net';
+
+      document.getElementById('xvDir').textContent = dirText;
+      document.getElementById('xvLegALabel').textContent = legALbl;
+      document.getElementById('xvLegBLabel').textContent = legBLbl;
+      document.getElementById('xvStakeA').textContent = fmtUsd(stakeA);
+      document.getElementById('xvStakeB').textContent = fmtUsd(stakeB);
+      document.getElementById('xvPayout').textContent = fmtUsd(payout);
+
+      const v = document.getElementById('xvVerdict');
+      if (bestCost < 0.998) {
+        v.className = 'alert ok';
+        v.textContent = 'NET CROSS-VENUE ARBITRAGE (+' + roi.toFixed(2) + '%): Combined effective cost is $' + bestCost.toFixed(4) + ' per $1.00 resolution. Verify exact resolution rules on both venues before executing.';
+      } else {
+        v.className = 'alert bad';
+        v.textContent = 'NO NET ARBITRAGE: Combined fee-adjusted cost is $' + bestCost.toFixed(4) + ' (>= $1.00). Spread is absorbed by fees or opposite pricing.';
+      }
+    }
+
+    ['xvNameA','xvNameB','xvYesA','xvYesB','xvFeeA','xvFeeB','xvCapital'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', calcCrossVenue);
+    });
+
+    document.getElementById('copyXvBtn').addEventListener('click', (e) => {
+      const text = [
+        'CROSS-VENUE HEDGE SUMMARY (PolyEdge Calc)',
+        '- Strategy: ' + document.getElementById('xvDir').textContent,
+        '- Combined Effective Cost: ' + document.getElementById('xvCost').textContent + ' (' + document.getElementById('xvRawSpread').textContent + ')',
+        '- Allocation: ' + document.getElementById('xvLegALabel').textContent + ' = ' + document.getElementById('xvStakeA').textContent + ' | ' + document.getElementById('xvLegBLabel').textContent + ' = ' + document.getElementById('xvStakeB').textContent,
+        '- Net Hedged ROI: ' + document.getElementById('xvRoi').textContent + ' (' + document.getElementById('xvProfit').textContent + ')'
+      ].join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+        e.target.textContent = 'Summary Copied ✓';
+        setTimeout(() => { e.target.textContent = 'Copy Cross-Venue Hedge Summary'; }, 1800);
+      });
+    });
+
     applyProState();
     calcEV();
     renderLegs();
     calcArb();
+    calcCrossVenue();
   </script>
 </body>
 </html>
