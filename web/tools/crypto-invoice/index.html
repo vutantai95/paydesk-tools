@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoInvoice &amp; PayLink — Free Web3 &amp; USDT/USDC Freelance Invoice Generator</title>
+  <meta name="description" content="Create professional crypto invoices and shareable PayLinks for USDT, USDC, ETH, BNB, SOL, and BTC with 100% offline SVG QR codes. No signup, zero platform fees." />
+  <style>
+    :root {
+      --bg: #0b1120; --surface: #111a2e; --card: #ffffff; --ink: #0f172a;
+      --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --accent: #f59e0b; --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f1f5f9; color: var(--ink); line-height: 1.5;
+    }
+    .topbar {
+      background: var(--bg); color: #f8fafc; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar a { color: #94a3b8; text-decoration: none; font-size: 0.88rem; }
+    .topbar a:hover { color: #fff; }
+    .pro-pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      border: none; background: var(--accent); color: #1c1917;
+    }
+    .pro-pill.unlocked { background: var(--green); color: #052e16; }
+
+    .layout {
+      max-width: 1320px; margin: 20px auto; padding: 0 16px 48px;
+      display: grid; grid-template-columns: 440px 1fr; gap: 22px; align-items: start;
+    }
+    .layout.client-mode { grid-template-columns: 1fr; max-width: 820px; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .panel h2 { font-size: 0.96rem; font-weight: 800; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; font-family: inherit; background: #fff;
+    }
+    .item-row { display: grid; grid-template-columns: 1.7fr 0.55fr 0.95fr 32px; gap: 6px; margin-bottom: 8px; align-items: center; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .btn {
+      padding: 9px 14px; border-radius: 9px; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 6px 8px; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .client-banner {
+      display: none; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+      border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: 0.88rem;
+      justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .client-mode .client-banner { display: flex; }
+    .client-mode .editor-col { display: none; }
+
+    .invoice-sheet {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      padding: 34px; box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+    }
+    .inv-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      border-bottom: 2px solid #0f172a; padding-bottom: 18px; margin-bottom: 20px;
+    }
+    .inv-logo { max-height: 52px; max-width: 160px; object-fit: contain; margin-bottom: 6px; display: none; }
+    .inv-brand { font-size: 1.35rem; font-weight: 900; color: #0f172a; }
+    .inv-sub { font-size: 0.84rem; color: var(--muted); }
+    .inv-title { text-align: right; }
+    .inv-title h1 { font-size: 1.65rem; font-weight: 900; letter-spacing: 0.03em; }
+    .chain-pill {
+      display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 800; background: #dbeafe; color: #1d4ed8;
+    }
+    .inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; font-size: 0.9rem; }
+    .inv-table { width: 100%; border-collapse: collapse; margin-bottom: 22px; font-size: 0.9rem; }
+    .inv-table th { background: #f8fafc; text-align: left; padding: 10px 8px; border-bottom: 2px solid #cbd5e1; font-size: 0.76rem; text-transform: uppercase; color: var(--muted); }
+    .inv-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .inv-bottom { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 680px) { .inv-bottom { grid-template-columns: 1fr; } }
+    .pay-card {
+      border: 1.5px dashed #94a3b8; border-radius: 14px; padding: 16px; background: #f8fafc;
+      display: flex; gap: 14px; align-items: center;
+    }
+    @media (max-width: 520px) { .pay-card { flex-direction: column; text-align: center; } }
+    .qr-slot { width: 148px; height: 148px; flex-shrink: 0; background: #fff; padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .qr-slot svg { width: 100%; height: 100%; display: block; }
+    .addr-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem;
+      word-break: break-all; background: #fff; border: 1px solid var(--border); padding: 6px 8px;
+      border-radius: 8px; margin: 6px 0; color: #0f172a;
+    }
+    .totals-box { background: #f8fafc; border-radius: 12px; padding: 16px; border: 1px solid var(--border); }
+    .total-line { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+    .total-grand {
+      display: flex; justify-content: space-between; padding-top: 10px; margin-top: 8px;
+      border-top: 2px solid #0f172a; font-size: 1.2rem; font-weight: 900; color: var(--primary);
+    }
+    .watermark {
+      margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--border);
+      text-align: center; font-size: 0.78rem; color: #94a3b8;
+    }
+    .preview-note {
+      display: none; margin-top: 10px; padding: 8px 12px; border-radius: 8px;
+      background: #fef3c7; color: #92400e; font-size: 0.8rem; font-weight: 700; text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.74); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; max-width: 470px; width: 100%; padding: 22px; }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .editor-col, .toolbar, .client-banner, .modal-backdrop, .no-print, .preview-note { display: none !important; }
+      .layout { display: block; margin: 0; padding: 0; max-width: none; }
+      .invoice-sheet { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <strong>CryptoInvoice &amp; PayLink</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../../guides/crypto-invoice-freelancer-guide.html">Freelancer Crypto Guide</a>
+      <a href="../vietbill/index.html">VietBill (VNĐ)</a>
+    </div>
+    <button class="pro-pill" id="proBtn">Unlock PRO — $3 USDT Lifetime</button>
+  </div>
+
+  <main class="layout" id="mainLayout">
+    <section class="panel editor-col">
+      <h2>1. Issuer &amp; Settlement Wallet</h2>
+      <div class="row2">
+        <div class="field"><label>Your Name / Studio</label><input id="sellerName" value="Alex Rivera — Web3 Studio" /></div>
+        <div class="field"><label>Email / Telegram / X</label><input id="sellerContact" value="alex@studio.dev • @alexdev" /></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Token &amp; Network</label>
+          <select id="networkToken">
+            <option value="USDT|BNB Smart Chain (BEP20)|56|0x55d398326f99059fF775485246999027B3197955|18">USDT — BNB Smart Chain (BEP20)</option>
+            <option value="USDC|Base (ERC20)|8453|0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913|6">USDC — Base</option>
+            <option value="USDC|Arbitrum One|42161|0xaf88d065e77c8cC2239327C5EDb3A432268e5831|6">USDC — Arbitrum One</option>
+            <option value="USDT|Ethereum (ERC20)|1|0xdAC17F958D2ee523a2206206994597C13D831ec7|6">USDT — Ethereum (ERC20)</option>
+            <option value="USDC|Polygon PoS|137|0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359|6">USDC — Polygon</option>
+            <option value="USDT|Tron (TRC20)|tron||6">USDT — Tron (TRC20)</option>
+            <option value="USDC|Solana (SPL)|solana||6">USDC — Solana</option>
+            <option value="BNB|BNB Smart Chain (Native)|56||18">BNB — BNB Smart Chain</option>
+            <option value="ETH|Ethereum (Native)|1||18">ETH — Ethereum</option>
+            <option value="BTC|Bitcoin (On-Chain)|btc||8">BTC — Bitcoin</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>QR Encoding Mode</label>
+          <select id="qrMode">
+            <option value="address">Wallet Address (Universal)</option>
+            <option value="uri">Smart Payment URI (EIP-681 / BIP-21)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Receiving Wallet Address</label>
+        <input id="walletAddress" value="0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB" />
+      </div>
+      <div class="field">
+        <label>Custom Brand Logo (PRO)</label>
+        <input type="file" id="logoUpload" accept="image/*" />
+      </div>
+
+      <h2 style="margin-top:14px">2. Client &amp; Invoice Metadata</h2>
+      <div class="row2">
+        <div class="field"><label>Bill To (Client / DAO)</label><input id="clientName" value="Acme Protocol Labs" /></div>
+        <div class="field"><label>Invoice #</label><input id="invNumber" value="INV-2026-042" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Issue Date</label><input type="date" id="issueDate" /></div>
+        <div class="field"><label>Due Date / Terms</label><input id="dueTerms" value="Net 7 — Due on receipt" /></div>
+      </div>
+
+      <h2 style="margin-top:14px">3. Line Items</h2>
+      <div id="itemsContainer"></div>
+      <button class="btn btn-outline" id="addItemBtn" style="width:100%;margin-bottom:10px">+ Add Line Item</button>
+      <div class="row2">
+        <div class="field"><label>Discount (%)</label><input type="number" id="discPct" value="0" min="0" max="100" /></div>
+        <div class="field"><label>Tax / VAT (%)</label><input type="number" id="taxPct" value="0" min="0" max="100" /></div>
+      </div>
+      <div class="field"><label>Payment Note</label><input id="payNote" value="Please send exact amount on the specified network and reply with the TxHash for instant confirmation." /></div>
+    </section>
+
+    <section>
+      <div class="client-banner">
+        <div><strong>Live Client PayLink Mode</strong> — Review details, scan the offline QR code or copy the wallet address below.</div>
+        <button class="btn btn-outline btn-sm" id="exitClientBtn">Create Your Own Invoice</button>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="window.print()">Export PDF / Print</button>
+        <button class="btn btn-green" id="copyLinkBtn">Copy Shareable PayLink</button>
+        <button class="btn btn-outline" id="exportCsvBtn">Export CSV (PRO)</button>
+        <button class="btn btn-outline" id="previewProBtn">Preview Pro Look</button>
+      </div>
+
+      <div class="invoice-sheet" id="invoiceSheet">
+        <div class="inv-head">
+          <div>
+            <img id="previewLogo" class="inv-logo" alt="Logo" />
+            <div class="inv-brand" id="pSellerName"></div>
+            <div class="inv-sub" id="pSellerContact"></div>
+          </div>
+          <div class="inv-title">
+            <h1>INVOICE</h1>
+            <div class="inv-sub">No: <strong id="pInvNumber"></strong> • Date: <span id="pIssueDate"></span></div>
+            <span class="chain-pill" id="pChainBadge"></span>
+          </div>
+        </div>
+
+        <div class="inv-parties">
+          <div>
+            <div style="font-size:0.74rem;font-weight:800;color:var(--muted);text-transform:uppercase">Billed To</div>
+            <div style="font-weight:800;font-size:1.02rem" id="pClientName"></div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:0.74rem;font-weight:800;color:var(--muted);text-transform:uppercase">Payment Terms</div>
+            <div style="font-weight:700" id="pDueTerms"></div>
+          </div>
+        </div>
+
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th class="num" style="width:70px">Qty</th>
+              <th class="num" style="width:125px">Unit Price</th>
+              <th class="num" style="width:135px">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="pItemsBody"></tbody>
+        </table>
+
+        <div class="inv-bottom">
+          <div class="pay-card">
+            <div class="qr-slot" id="pQrSlot"></div>
+            <div style="min-width:0;flex:1">
+              <div style="font-size:0.75rem;font-weight:800;color:var(--primary);text-transform:uppercase">Scan Offline Crypto QR</div>
+              <div style="font-size:0.86rem;font-weight:800;margin-top:2px" id="pPaySummary"></div>
+              <div class="addr-code" id="pWalletAddr"></div>
+              <button class="btn btn-outline btn-sm no-print" id="copyAddrBtn">Copy Wallet Address</button>
+            </div>
+          </div>
+          <div>
+            <div class="totals-box">
+              <div class="total-line"><span>Subtotal</span><strong id="pSubtotal"></strong></div>
+              <div class="total-line"><span>Discount (<span id="pDiscPct">0</span>%)</span><span id="pDiscount"></span></div>
+              <div class="total-line"><span>Tax (<span id="pTaxPct">0</span>%)</span><span id="pTax"></span></div>
+              <div class="total-grand"><span>TOTAL DUE</span><span id="pGrand"></span></div>
+            </div>
+            <div style="margin-top:10px;font-size:0.82rem;color:var(--muted)" id="pNote"></div>
+          </div>
+        </div>
+
+        <div class="preview-note" id="previewNote">Pro Preview Active — Unlock Lifetime Pro ($3 USDT) to export clean PDFs without branding.</div>
+        <div class="watermark" id="watermarkBar">
+          Generated free with <strong>CryptoInvoice &amp; PayLink — PayDesk Studio</strong> • 100% offline QR • Remove branding for $3 USDT lifetime.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="proModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:1.12rem">Unlock CryptoInvoice PRO — $3 USDT Lifetime</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeProModal()">✕</button>
+      </div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px">
+        One-time payment unlocks clean unbranded PDFs, custom logo upload, CSV accounting export, and works across all PayDesk Studio Pro tools.
+      </p>
+      <div style="display:flex;gap:14px;align-items:center;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">
+        <div class="qr-slot" id="proQrSlot" style="width:128px;height:128px"></div>
+        <div style="min-width:0;flex:1;font-size:0.8rem">
+          <strong style="color:#92400e">Send $3 USDT (BNB Smart Chain / BEP20)</strong>
+          <div class="addr-code" style="font-size:0.72rem">0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB');this.textContent='Copied ✓'">Copy Address</button>
+            <a id="ghOrderLink" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Submit TxHash (Auto-Key 30s)</a>
+          </div>
+        </div>
+      </div>
+      <div style="font-size:0.78rem;color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;padding:8px 10px;border-radius:8px;margin-bottom:12px">
+        <strong>24/7 On-Chain Auto-Fulfillment:</strong> Submit your BSC TxHash via the button above — our GitHub Actions bot verifies your transfer on BNB Smart Chain and replies with your License Key automatically.
+      </div>
+      <div class="field">
+        <label>Already have a License Key? Activate offline:</label>
+        <div style="display:flex;gap:8px">
+          <input id="licenseInput" placeholder="e.g. CIPRO-XXXX-XXXX-XXXX" />
+          <button class="btn btn-primary btn-sm" id="activateKeyBtn">Activate</button>
+        </div>
+        <div id="keyMsg" style="font-size:0.8rem;margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/qr.js"></script>
+  <script>
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const SALT = 'PAYDESK2026SALT';
+    const OWNER_BSC = '0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB';
+
+    function computeCheck(body) {
+      let h1 = 2166136261 >>> 0;
+      let h2 = 0x9E3779B9 >>> 0;
+      const str = body + SALT;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        h1 = (h1 ^ code) >>> 0;
+        h1 = Math.imul(h1, 16777619) >>> 0;
+        h2 = (((h2 << 5) ^ (h2 >>> 3) ^ Math.imul(code, i + 17)) >>> 0);
+      }
+      let mixed = (h1 ^ h2) >>> 0;
+      let out = '';
+      for (let i = 0; i < 4; i++) {
+        out += ALPHABET[mixed % ALPHABET.length];
+        mixed = (Math.floor(mixed / ALPHABET.length) ^ 0x5A3C) >>> 0;
+      }
+      return out;
+    }
+
+    function verifyKey(raw) {
+      const parts = (raw || '').trim().toUpperCase().split('-');
+      if (parts.length !== 4) return false;
+      const [prefix, p1, p2, chk] = parts;
+      if (!['CIPRO', 'VBPRO', 'QRPRO', 'BULKPRO', 'ALLPRO'].includes(prefix)) return false;
+      if (p1.length !== 4 || p2.length !== 4 || chk.length !== 4) return false;
+      return computeCheck(prefix + '-' + p1 + '-' + p2) === chk;
+    }
+
+    let isPro = verifyKey(localStorage.getItem('vietbill_pro_key') || '');
+    let previewPro = false;
+    let items = [
+      { name: 'Smart Contract Audit & Gas Optimization', qty: 1, price: 850 },
+      { name: 'Frontend Wallet Integration & QA', qty: 1, price: 400 }
+    ];
+
+    document.getElementById('issueDate').valueAsDate = new Date();
+
+    function applyProState() {
+      const btn = document.getElementById('proBtn');
+      const wm = document.getElementById('watermarkBar');
+      const pn = document.getElementById('previewNote');
+      if (isPro) {
+        btn.textContent = '✓ PRO Unlocked (Lifetime)';
+        btn.classList.add('unlocked');
+        wm.style.display = 'none';
+        pn.style.display = 'none';
+        document.getElementById('previewProBtn').style.display = 'none';
+      } else {
+        btn.textContent = 'Unlock PRO — $3 USDT Lifetime';
+        btn.classList.remove('unlocked');
+        wm.style.display = previewPro ? 'none' : 'block';
+        pn.style.display = previewPro ? 'block' : 'none';
+        document.getElementById('previewProBtn').textContent = previewPro ? 'Exit Pro Preview' : 'Preview Pro Look';
+      }
+    }
+
+    function fmtToken(val, symbol) {
+      const decimals = ['BTC', 'ETH', 'BNB'].includes(symbol) ? 6 : 2;
+      const n = Number(val || 0);
+      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: decimals }) + ' ' + symbol;
+    }
+
+    function buildQrPayload(symbol, chainId, contract, decimals, addr, amount, mode) {
+      const cleanAddr = (addr || '').trim();
+      if (!cleanAddr) return 'INVALID_ADDRESS';
+      if (mode === 'address') return cleanAddr;
+      if (chainId === 'btc') return 'bitcoin:' + cleanAddr + (amount > 0 ? '?amount=' + amount : '');
+      if (chainId === 'solana') return 'solana:' + cleanAddr + (amount > 0 ? '?amount=' + amount : '');
+      if (/^\d+$/.test(chainId) && cleanAddr.startsWith('0x')) {
+        const dec = Number(decimals || 18);
+        const scaled = BigInt(Math.round(amount * 1e6)) * (10n ** BigInt(Math.max(0, dec - 6)));
+        if (contract) {
+          return 'ethereum:' + contract + '@' + chainId + '/transfer?address=' + cleanAddr + '&uint256=' + scaled.toString();
+        }
+        return 'ethereum:' + cleanAddr + '@' + chainId + '?value=' + scaled.toString();
+      }
+      return cleanAddr;
+    }
+
+    function renderItemInputs() {
+      const box = document.getElementById('itemsContainer');
+      box.innerHTML = '';
+      items.forEach((it, idx) => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML =
+          '<input value="' + it.name.replace(/"/g, '&quot;') + '" placeholder="Service / Deliverable" data-idx="' + idx + '" data-k="name" />' +
+          '<input type="number" min="1" step="0.5" value="' + it.qty + '" data-idx="' + idx + '" data-k="qty" />' +
+          '<input type="number" min="0" step="1" value="' + it.price + '" data-idx="' + idx + '" data-k="price" />' +
+          '<button class="btn btn-danger" data-del="' + idx + '" title="Remove">✕</button>';
+        box.appendChild(row);
+      });
+      box.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.idx);
+          const k = e.target.dataset.k;
+          items[i][k] = k === 'name' ? e.target.value : Number(e.target.value || 0);
+          renderPreview();
+        });
+      });
+      box.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          items.splice(Number(e.target.dataset.del), 1);
+          if (!items.length) items.push({ name: 'Consulting Service', qty: 1, price: 100 });
+          renderItemInputs();
+          renderPreview();
+        });
+      });
+    }
+
+    function renderPreview() {
+      const [symbol, networkName, chainId, contract, decimals] = document.getElementById('networkToken').value.split('|');
+      const addr = document.getElementById('walletAddress').value.trim();
+      const qrMode = document.getElementById('qrMode').value;
+      const discPct = Number(document.getElementById('discPct').value || 0);
+      const taxPct = Number(document.getElementById('taxPct').value || 0);
+
+      document.getElementById('pSellerName').textContent = document.getElementById('sellerName').value;
+      document.getElementById('pSellerContact').textContent = document.getElementById('sellerContact').value;
+      document.getElementById('pInvNumber').textContent = document.getElementById('invNumber').value;
+      document.getElementById('pIssueDate').textContent = document.getElementById('issueDate').value;
+      document.getElementById('pClientName').textContent = document.getElementById('clientName').value;
+      document.getElementById('pDueTerms').textContent = document.getElementById('dueTerms').value;
+      document.getElementById('pChainBadge').textContent = symbol + ' • ' + networkName;
+      document.getElementById('pNote').textContent = document.getElementById('payNote').value;
+      document.getElementById('pWalletAddr').textContent = addr;
+
+      const tbody = document.getElementById('pItemsBody');
+      tbody.innerHTML = '';
+      let subtotal = 0;
+      items.forEach((it) => {
+        const line = (it.qty || 0) * (it.price || 0);
+        subtotal += line;
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + it.name + '</td>' +
+          '<td class="num">' + it.qty + '</td>' +
+          '<td class="num">' + fmtToken(it.price, symbol) + '</td>' +
+          '<td class="num"><strong>' + fmtToken(line, symbol) + '</strong></td>';
+        tbody.appendChild(tr);
+      });
+
+      const discAmt = subtotal * (discPct / 100);
+      const afterDisc = subtotal - discAmt;
+      const taxAmt = afterDisc * (taxPct / 100);
+      const grand = afterDisc + taxAmt;
+
+      document.getElementById('pSubtotal').textContent = fmtToken(subtotal, symbol);
+      document.getElementById('pDiscPct').textContent = discPct;
+      document.getElementById('pDiscount').textContent = '-' + fmtToken(discAmt, symbol);
+      document.getElementById('pTaxPct').textContent = taxPct;
+      document.getElementById('pTax').textContent = fmtToken(taxAmt, symbol);
+      document.getElementById('pGrand').textContent = fmtToken(grand, symbol);
+      document.getElementById('pPaySummary').textContent = 'Pay ' + fmtToken(grand, symbol) + ' on ' + networkName;
+
+      const qrPayload = buildQrPayload(symbol, chainId, contract, decimals, addr, grand, qrMode);
+      try {
+        document.getElementById('pQrSlot').innerHTML = OfflineQR.toSvg(qrPayload, { quiet: 2 });
+      } catch (err) {
+        document.getElementById('pQrSlot').textContent = 'Payload too long for QR';
+      }
+    }
+
+    function encodePayLink() {
+      const state = {
+        s: document.getElementById('sellerName').value,
+        sc: document.getElementById('sellerContact').value,
+        nt: document.getElementById('networkToken').value,
+        qm: document.getElementById('qrMode').value,
+        w: document.getElementById('walletAddress').value,
+        c: document.getElementById('clientName').value,
+        no: document.getElementById('invNumber').value,
+        dt: document.getElementById('issueDate').value,
+        du: document.getElementById('dueTerms').value,
+        dp: Number(document.getElementById('discPct').value || 0),
+        tp: Number(document.getElementById('taxPct').value || 0),
+        pn: document.getElementById('payNote').value,
+        it: items
+      };
+      const json = JSON.stringify(state);
+      const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return location.origin + location.pathname + '#pay=' + b64;
+    }
+
+    function loadFromHash() {
+      if (!location.hash.startsWith('#pay=')) return;
+      try {
+        const b64 = location.hash.slice(5).replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(escape(atob(b64)));
+        const st = JSON.parse(json);
+        if (st.s) document.getElementById('sellerName').value = st.s;
+        if (st.sc) document.getElementById('sellerContact').value = st.sc;
+        if (st.nt) document.getElementById('networkToken').value = st.nt;
+        if (st.qm) document.getElementById('qrMode').value = st.qm;
+        if (st.w) document.getElementById('walletAddress').value = st.w;
+        if (st.c) document.getElementById('clientName').value = st.c;
+        if (st.no) document.getElementById('invNumber').value = st.no;
+        if (st.dt) document.getElementById('issueDate').value = st.dt;
+        if (st.du) document.getElementById('dueTerms').value = st.du;
+        if (st.dp !== undefined) document.getElementById('discPct').value = st.dp;
+        if (st.tp !== undefined) document.getElementById('taxPct').value = st.tp;
+        if (st.pn !== undefined) document.getElementById('payNote').value = st.pn;
+        if (Array.isArray(st.it) && st.it.length) items = st.it;
+        document.getElementById('mainLayout').classList.add('client-mode');
+      } catch (e) {}
+    }
+
+    document.getElementById('exitClientBtn').addEventListener('click', () => {
+      document.getElementById('mainLayout').classList.remove('client-mode');
+      history.replaceState(null, '', location.pathname);
+    });
+
+    document.getElementById('addItemBtn').addEventListener('click', () => {
+      items.push({ name: 'Additional Deliverable', qty: 1, price: 150 });
+      renderItemInputs();
+      renderPreview();
+    });
+
+    ['sellerName','sellerContact','networkToken','qrMode','walletAddress','clientName','invNumber','issueDate','dueTerms','discPct','taxPct','payNote'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderPreview);
+    });
+
+    document.getElementById('copyAddrBtn').addEventListener('click', (e) => {
+      navigator.clipboard.writeText(document.getElementById('walletAddress').value.trim()).then(() => {
+        e.target.textContent = 'Copied ✓';
+        setTimeout(() => { e.target.textContent = 'Copy Wallet Address'; }, 1600);
+      });
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', (e) => {
+      navigator.clipboard.writeText(encodePayLink()).then(() => {
+        e.target.textContent = 'PayLink Copied ✓';
+        setTimeout(() => { e.target.textContent = 'Copy Shareable PayLink'; }, 2000);
+      });
+    });
+
+    document.getElementById('previewProBtn').addEventListener('click', () => {
+      previewPro = !previewPro;
+      applyProState();
+    });
+
+    document.getElementById('logoUpload').addEventListener('change', (e) => {
+      if (!isPro) { e.target.value = ''; openProModal(); return; }
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById('previewLogo');
+        img.src = reader.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (!isPro) return openProModal();
+      const [symbol, networkName] = document.getElementById('networkToken').value.split('|');
+      const rows = [['InvoiceNo', 'Date', 'Client', 'Token', 'Network', 'Wallet', 'Total']];
+      rows.push([
+        document.getElementById('invNumber').value,
+        document.getElementById('issueDate').value,
+        document.getElementById('clientName').value,
+        symbol,
+        networkName,
+        document.getElementById('walletAddress').value,
+        document.getElementById('pGrand').textContent
+      ]);
+      const csv = rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'crypto-invoice-' + document.getElementById('invNumber').value + '.csv';
+      a.click();
+    });
+
+    function openProModal() {
+      const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+      document.getElementById('proQrSlot').innerHTML = OfflineQR.toSvg(OWNER_BSC, { quiet: 2 });
+      const ghBase = ['https:', '', 'github.com', 'vutantai95', 'paydesk-tools', 'issues', 'new'].join('/');
+      const ghQs = new URLSearchParams({
+        title: '[ORDER] CIPRO ' + rand,
+        labels: 'order',
+        body: 'Product: CryptoInvoice PRO ($3 USDT BEP20)\nOrder Ref: CIPRO ' + rand + '\nBSC TxHash (0x...): '
+      });
+      document.getElementById('ghOrderLink').href = ghBase + '?' + ghQs.toString();
+      document.getElementById('proModal').classList.add('open');
+    }
+    function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
+    document.getElementById('proBtn').addEventListener('click', openProModal);
+
+    document.getElementById('activateKeyBtn').addEventListener('click', () => {
+      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+      const msg = document.getElementById('keyMsg');
+      if (verifyKey(key)) {
+        localStorage.setItem('vietbill_pro_key', key);
+        isPro = true;
+        previewPro = false;
+        applyProState();
+        msg.style.color = '#047857';
+        msg.textContent = 'PRO Activated! All restrictions removed permanently.';
+      } else {
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Invalid License Key. Expected format: CIPRO-XXXX-XXXX-XXXX.';
+      }
+    });
+
+    loadFromHash();
+    applyProState();
+    renderItemInputs();
+    renderPreview();
+  </script>
+</body>
+</html>

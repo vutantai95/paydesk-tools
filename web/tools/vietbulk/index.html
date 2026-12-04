@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VietBulk QR — Tạo Phiếu Thu Tiền Trọ, Học Phí & Hóa Đơn Hàng Loạt từ Excel gắn VietQR Động</title>
+  <meta name="description" content="Dán danh sách từ Excel/Google Sheets để tạo hàng loạt phiếu thu tiền phòng trọ, học phí, hội phí kèm mã VietQR động điền sẵn từng số tiền và mã phòng riêng biệt." />
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --primary: #0f766e; --accent: #f59e0b; --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+    .topbar {
+      background: #0f172a; color: #f8fafc; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar a { color: #94a3b8; text-decoration: none; font-size: 0.88rem; }
+    .topbar a:hover { color: #fff; }
+    .pro-pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      border: none; background: var(--accent); color: #1c1917;
+    }
+    .pro-pill.unlocked { background: #10b981; color: #052e16; }
+
+    .wrap { max-width: 1220px; margin: 20px auto; padding: 0 16px 56px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+    .panel h2 { font-size: 1rem; font-weight: 800; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 780px) { .grid3 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; font-family: inherit;
+    }
+    .field textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-height: 145px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .btn {
+      padding: 9px 14px; border-radius: 8px; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .limit-banner {
+      background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
+      padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.88rem;
+      display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .limit-banner.show { display: flex; }
+
+    .slips-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 820px) { .slips-grid { grid-template-columns: 1fr; } }
+    .slip {
+      background: #fff; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px;
+      display: grid; grid-template-columns: 1fr 145px; gap: 12px; align-items: center;
+      page-break-inside: avoid;
+    }
+    .slip-head { font-size: 0.76rem; text-transform: uppercase; font-weight: 800; color: var(--primary); }
+    .slip-name { font-size: 1.05rem; font-weight: 900; margin: 2px 0; }
+    .slip-detail { font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .slip-amt { font-size: 1.18rem; font-weight: 900; color: #0f172a; }
+    .slip-memo { font-size: 0.78rem; color: #334155; background: #f8fafc; padding: 4px 7px; border-radius: 6px; margin-top: 4px; display: inline-block; }
+    .slip-qr { text-align: center; }
+    .slip-qr img { width: 138px; max-width: 100%; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .slip-actions { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .slip-wm { font-size: 0.68rem; color: #94a3b8; margin-top: 6px; }
+
+    .faq { margin-top: 28px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .faq h3 { font-size: 1rem; margin-bottom: 10px; }
+    .faq details { border-top: 1px solid var(--border); padding: 10px 0; font-size: 0.88rem; }
+    .faq summary { font-weight: 700; cursor: pointer; }
+    .faq p { color: var(--muted); margin-top: 6px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .no-print, .slip-actions, .faq, .modal-backdrop { display: none !important; }
+      .wrap { max-width: none; margin: 0; padding: 0; }
+      .slips-grid { grid-template-columns: repeat(2, 1fr); gap: 8mm; }
+      .slip { border: 1px dashed #64748b; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <strong>VietBulk QR</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../vietbill/index.html">VietBill Pro</a>
+      <a href="../vietqr-standee/index.html">Bảng QR Quầy</a>
+      <a href="../ecom-profit/index.html">EcomProfit VN</a>
+    </div>
+    <button class="pro-pill" id="proBtn">Mở khóa Không Giới Hạn — 49.000đ ($2 USDT)</button>
+  </div>
+
+  <div class="wrap">
+    <section class="panel no-print">
+      <h2>1. Thông tin đơn vị thu & Tài khoản VietQR nhận tiền</h2>
+      <div class="grid3">
+        <div class="field"><label>Tên Nhà trọ / Trung tâm / Shop</label><input id="orgName" value="NHÀ TRỌ AN BÌNH — KỲ T12/2026" /></div>
+        <div class="field">
+          <label>Ngân hàng nhận tiền</label>
+          <select id="bankId">
+            <option value="TCB">Techcombank (TCB)</option>
+            <option value="VCB">Vietcombank (VCB)</option>
+            <option value="MB">MB Bank (MB)</option>
+            <option value="ACB">ACB</option>
+            <option value="BIDV">BIDV</option>
+            <option value="ICB">VietinBank (ICB)</option>
+            <option value="TPB">TPBank (TPB)</option>
+            <option value="VPB">VPBank (VPB)</option>
+            <option value="VIB">VIB</option>
+            <option value="STB">Sacombank (STB)</option>
+            <option value="SHB">SHB</option>
+            <option value="MSB">MSB</option>
+            <option value="OCB">OCB</option>
+            <option value="HDB">HDBank</option>
+          </select>
+        </div>
+        <div class="field"><label>Số tài khoản</label><input id="bankAcc" value="19036495308011" /></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>Chủ tài khoản (Không dấu)</label><input id="bankOwner" value="VU TAN TAI" /></div>
+        <div class="field"><label>Hạn thanh toán</label><input id="dueText" value="Trước ngày 05/12/2026" /></div>
+        <div class="field"><label>Mẫu nhanh</label>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-outline btn-sm" type="button" id="sampleRent">Mẫu Tiền trọ</button>
+            <button class="btn btn-outline btn-sm" type="button" id="sampleTuition">Mẫu Học phí</button>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:8px">2. Dán danh sách từ Excel / Google Sheets (Mỗi dòng 1 người)</h2>
+      <div class="field">
+        <label>Định dạng: <code>Tên phòng hoặc Khách | Chi tiết (điện, nước, môn học...) | Số tiền VNĐ | Mã CK</code> (hỗ trợ cả dấu phẩy <code>,</code> hoặc Copy-Paste trực tiếp bảng Excel bằng phím Tab)</label>
+        <textarea id="bulkInput"></textarea>
+      </div>
+    </section>
+
+    <div class="limit-banner no-print" id="limitBanner">
+      <div id="limitText"></div>
+      <button class="btn btn-primary btn-sm" onclick="openProModal()">Mở khóa toàn bộ danh sách (49.000đ trọn đời)</button>
+    </div>
+
+    <div class="toolbar no-print">
+      <div style="font-weight:800" id="statsLabel">0 phiếu • Tổng cộng: 0 đ</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="window.print()">In / Xuất PDF hàng loạt (A4 — 2 cột)</button>
+        <button class="btn btn-outline" id="exportCsvBtn">Xuất CSV đối soát (PRO)</button>
+      </div>
+    </div>
+
+    <section class="slips-grid" id="slipsGrid"></section>
+
+    <section class="faq no-print">
+      <h3>Câu hỏi thường gặp về tạo phiếu thu VietQR hàng loạt</h3>
+      <details open>
+        <summary>Làm sao dán trực tiếp từ Excel hoặc Google Sheets?</summary>
+        <p>Bạn chỉ cần bôi đen 4 cột (Tên phòng/Học viên, Chi tiết, Số tiền, Nội dung chuyển khoản) trong Excel rồi bấm Ctrl+C và dán thẳng vào ô danh sách phía trên. Công cụ tự tách cột theo ký tự Tab hoặc dấu gạch đứng <code>|</code> và sinh mã VietQR riêng cho từng dòng.</p>
+      </details>
+      <details>
+        <summary>Dữ liệu danh sách khách thuê / học viên có bị gửi lên máy chủ không?</summary>
+        <p>Không. Toàn bộ quá trình tách dòng và dựng phiếu chạy 100% cục bộ trên trình duyệt của bạn, đảm bảo riêng tư dữ liệu tuyệt đối.</p>
+      </details>
+      <details>
+        <summary>Bản miễn phí và bản PRO khác nhau thế nào?</summary>
+        <p>Bản miễn phí cho phép tạo và in tối đa 3 phiếu mỗi lượt để kiểm tra thực tế. Nâng cấp PRO 1 lần duy nhất (49.000đ hoặc $2 USDT trọn đời) mở khóa tạo không giới hạn 50–500+ phiếu/lượt, xóa dòng credit, xuất file CSV đối soát và dùng chung được cho cả VietBill Pro & VietQR Standee Studio.</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="proModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:1.12rem">Mở khóa VietBulk PRO (49.000đ / $2 USDT trọn đời)</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeProModal()">✕</button>
+      </div>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:10px">
+        Tạo không giới hạn số lượng phiếu thu VietQR hàng loạt từ Excel, xóa dòng credit, xuất CSV đối soát & dùng chung cho toàn bộ hệ sinh thái PRO.
+      </p>
+      <div style="text-align:center;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px">
+        <img id="proPayQr" style="width:175px;border-radius:8px" alt="VietQR PRO" />
+        <div style="font-size:0.84rem;font-weight:800;margin-top:4px">Techcombank • 1903 6495 3080 11 • VU TAN TAI</div>
+        <div style="font-size:0.79rem;color:#475569" id="proOrderMemo">Nội dung CK: ALLPRO</div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px;margin-bottom:10px;font-size:0.78rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <strong style="color:#92400e">Hoặc $2 USDT (BNB Smart Chain / BEP20):</strong>
+          <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB');this.textContent='Đã copy ✓'">Copy ví</button>
+        </div>
+        <code style="word-break:break-all;color:#78350f">0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB</code>
+      </div>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px;margin-bottom:10px;font-size:0.79rem;color:#166534">
+        <strong>Sau khi chuyển khoản, nhận License Key ngay:</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+          <a id="ghOrderLink" class="btn btn-primary btn-sm" target="_blank" rel="noopener">Gửi mã đơn (Auto-Key)</a>
+          <a id="mailOrderLink" class="btn btn-outline btn-sm">Gửi qua Email</a>
+        </div>
+      </div>
+      <div class="field">
+        <label>Nhập License Key để mở khóa ngay:</label>
+        <div style="display:flex;gap:8px">
+          <input id="licenseInput" placeholder="VD: ALLPRO-XXXX-XXXX-XXXX" />
+          <button class="btn btn-primary btn-sm" id="activateKeyBtn">Kích hoạt</button>
+        </div>
+        <div id="keyMsg" style="font-size:0.8rem;margin-top:5px"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/qr.js"></script>
+  <script src="../../assets/vietqr-emv-browser.js"></script>
+  <script>
+    const FREE_LIMIT = 3;
+    const fmt = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0)) + ' đ';
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const SALT = 'PAYDESK2026SALT';
+
+    const SAMPLE_RENT = [
+      'Phòng 101 - Anh Minh | Tiền phòng 3tr + Điện 245k + Nước 100k | 3345000 | P101 T12',
+      'Phòng 102 - Chị Lan | Tiền phòng 3.2tr + Điện 180k + Nước 100k | 3480000 | P102 T12',
+      'Phòng 201 - Bạn Huy | Tiền phòng 2.8tr + Điện 150k + Xe 100k | 3050000 | P201 T12',
+      'Phòng 202 - Chị Trang | Tiền phòng 3.5tr + Điện 310k + Nước 120k | 3930000 | P202 T12',
+      'Phòng 301 - Anh Tuấn | Tiền phòng 3tr + Điện 210k + Nước 100k | 3310000 | P301 T12'
+    ].join('\n');
+
+    const SAMPLE_TUITION = [
+      'Nguyễn Gia Bảo (Lớp IELTS 6.5) | Học phí tháng 12 + Giáo trình | 2450000 | HP GIABAO T12',
+      'Trần Khánh Linh (Lớp Giao tiếp) | Học phí tháng 12 (8 buổi) | 1800000 | HP KHANHLINH T12',
+      'Lê Minh Khôi (Lớp Toán 9) | Học phí tháng 12 + Đề cương | 1250000 | HP MINHKHOI T12',
+      'Phạm Ngọc Anh (Lớp IELTS 6.5) | Học phí tháng 12 | 2200000 | HP NGOCANH T12'
+    ].join('\n');
+
+    function buildVietQrUrl(bankId, accNo, amount, memo, owner) {
+      return VietQrOffline.toSvgDataUri(bankId, accNo, amount, memo);
+    }
+
+    function computeCheck(body) {
+      let h1 = 2166136261 >>> 0;
+      let h2 = 0x9E3779B9 >>> 0;
+      const str = body + SALT;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        h1 = (h1 ^ code) >>> 0;
+        h1 = Math.imul(h1, 16777619) >>> 0;
+        h2 = (((h2 << 5) ^ (h2 >>> 3) ^ Math.imul(code, i + 17)) >>> 0);
+      }
+      let mixed = (h1 ^ h2) >>> 0;
+      let out = '';
+      for (let i = 0; i < 4; i++) {
+        out += ALPHABET[mixed % ALPHABET.length];
+        mixed = (Math.floor(mixed / ALPHABET.length) ^ 0x5A3C) >>> 0;
+      }
+      return out;
+    }
+
+    function verifyKey(raw) {
+      const parts = (raw || '').trim().toUpperCase().split('-');
+      if (parts.length !== 4) return false;
+      const [prefix, p1, p2, chk] = parts;
+      if (!['VBPRO', 'QRPRO', 'BULKPRO', 'ALLPRO'].includes(prefix)) return false;
+      if (p1.length !== 4 || p2.length !== 4 || chk.length !== 4) return false;
+      return computeCheck(prefix + '-' + p1 + '-' + p2) === chk;
+    }
+
+    let isPro = verifyKey(localStorage.getItem('vietbill_pro_key') || '');
+
+    function applyProState() {
+      const btn = document.getElementById('proBtn');
+      if (isPro) {
+        btn.textContent = '✓ Đã mở khóa PRO (Không giới hạn)';
+        btn.classList.add('unlocked');
+      } else {
+        btn.textContent = 'Mở khóa Không Giới Hạn — 49.000đ ($2 USDT)';
+        btn.classList.remove('unlocked');
+      }
+    }
+
+    function parseRows() {
+      const raw = document.getElementById('bulkInput').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const rows = [];
+      raw.forEach((line, idx) => {
+        const sep = line.includes('\t') ? '\t' : (line.includes('|') ? '|' : ',');
+        const cols = line.split(sep).map((c) => c.trim());
+        const name = cols[0] || ('Mục #' + (idx + 1));
+        const detail = cols.length >= 3 ? cols[1] : '';
+        const rawAmt = cols.length >= 3 ? cols[2] : (cols[1] || '0');
+        const amount = Number(String(rawAmt).replace(/[^\d]/g, '')) || 0;
+        const memo = cols[3] || ('TT ' + name.slice(0, 18));
+        rows.push({ name, detail, amount, memo });
+      });
+      return rows;
+    }
+
+    function render() {
+      const org = document.getElementById('orgName').value;
+      const bankId = document.getElementById('bankId').value;
+      const bankAcc = document.getElementById('bankAcc').value.replace(/\s+/g, '');
+      const bankOwner = document.getElementById('bankOwner').value.toUpperCase();
+      const due = document.getElementById('dueText').value;
+
+      const allRows = parseRows();
+      const totalAll = allRows.reduce((s, r) => s + r.amount, 0);
+      document.getElementById('statsLabel').textContent = allRows.length + ' phiếu • Tổng tiền cần thu: ' + fmt(totalAll);
+
+      const banner = document.getElementById('limitBanner');
+      const visibleRows = isPro ? allRows : allRows.slice(0, FREE_LIMIT);
+      if (!isPro && allRows.length > FREE_LIMIT) {
+        banner.classList.add('show');
+        document.getElementById('limitText').innerHTML =
+          'Đang hiển thị <strong>' + FREE_LIMIT + '/' + allRows.length + ' phiếu</strong> (bản miễn phí). Còn <strong>' + (allRows.length - FREE_LIMIT) + ' phiếu</strong> đang chờ mở khóa PRO.';
+      } else {
+        banner.classList.remove('show');
+      }
+
+      const grid = document.getElementById('slipsGrid');
+      grid.innerHTML = '';
+      visibleRows.forEach((r) => {
+        const qrUrl = buildVietQrUrl(bankId, bankAcc, r.amount, r.memo, bankOwner);
+        const card = document.createElement('div');
+        card.className = 'slip';
+        const zaloText =
+          org + '\n' +
+          '• Khách hàng: ' + r.name + '\n' +
+          (r.detail ? '• Chi tiết: ' + r.detail + '\n' : '') +
+          '• Tổng tiền: ' + fmt(r.amount) + '\n' +
+          '• Hạn TT: ' + due + '\n' +
+          '• Ngân hàng: ' + bankId + ' - STK: ' + bankAcc + ' (' + bankOwner + ')\n' +
+          '• Nội dung CK: ' + r.memo;
+
+        card.innerHTML =
+          '<div>' +
+            '<div class="slip-head">' + org + '</div>' +
+            '<div class="slip-name">' + r.name + '</div>' +
+            (r.detail ? '<div class="slip-detail">' + r.detail + '</div>' : '') +
+            '<div class="slip-amt">' + fmt(r.amount) + '</div>' +
+            '<div class="slip-memo">CK: <strong>' + r.memo + '</strong> • ' + due + '</div>' +
+            '<div class="slip-actions"><button class="btn btn-outline btn-sm copy-zalo-btn">Copy tin nhắn Zalo</button></div>' +
+            (isPro ? '' : '<div class="slip-wm">Tạo bằng VietBulk QR — PayDesk Studio</div>') +
+          '</div>' +
+          '<div class="slip-qr"><img src="' + qrUrl + '" alt="VietQR ' + r.memo + '" /></div>';
+
+        card.querySelector('.copy-zalo-btn').addEventListener('click', (e) => {
+          navigator.clipboard.writeText(zaloText).then(() => {
+            e.target.textContent = 'Đã copy Zalo ✓';
+            setTimeout(() => { e.target.textContent = 'Copy tin nhắn Zalo'; }, 1600);
+          });
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('sampleRent').addEventListener('click', () => {
+      document.getElementById('orgName').value = 'NHÀ TRỌ AN BÌNH — KỲ T12/2026';
+      document.getElementById('bulkInput').value = SAMPLE_RENT;
+      render();
+    });
+    document.getElementById('sampleTuition').addEventListener('click', () => {
+      document.getElementById('orgName').value = 'TRUNG TÂM ANH NGỮ SUNRISE — HỌC PHÍ T12';
+      document.getElementById('bulkInput').value = SAMPLE_TUITION;
+      render();
+    });
+
+    ['orgName', 'bankId', 'bankAcc', 'bankOwner', 'dueText', 'bulkInput'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', render);
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (!isPro) return openProModal();
+      const rows = [['TenKhach', 'ChiTiet', 'SoTienVND', 'NoiDungCK', 'TrangThai']];
+      parseRows().forEach((r) => rows.push([r.name, r.detail, r.amount, r.memo, 'Chua thanh toan']));
+      const csv = '\uFEFF' + rows.map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'vietbulk-doi-soat.csv';
+      a.click();
+    });
+
+    function openProModal() {
+      const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const memo = 'BULKPRO ' + rand;
+      document.getElementById('proOrderMemo').textContent = 'Số tiền: 49.000đ • Nội dung CK: ' + memo;
+      document.getElementById('proPayQr').src = buildVietQrUrl('TCB', '19036495308011', 49000, memo, 'VU TAN TAI');
+      const ghBase = ['https:', '', 'github.com', 'vutantai95', 'paydesk-tools', 'issues', 'new'].join('/');
+      const ghQs = new URLSearchParams({
+        title: '[ORDER] ' + memo,
+        labels: 'order',
+        body: 'Sản phẩm: VietBulk QR Pro (49.000đ / $2 USDT)\nMã đơn CK: ' + memo + '\nPhương thức (VietQR hoặc TxHash BEP20): '
+      });
+      document.getElementById('ghOrderLink').href = ghBase + '?' + ghQs.toString();
+      document.getElementById('mailOrderLink').href = 'mailto:vutantai95@gmail.com?subject=' + encodeURIComponent('[VietBulk PRO] Nhận License Key - ' + memo) + '&body=' + encodeURIComponent('Mình đã chuyển khoản đơn ' + memo + ' (49.000đ / $2 USDT). Gửi giúp mình License Key nhé!');
+      document.getElementById('proModal').classList.add('open');
+    }
+    function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
+    document.getElementById('proBtn').addEventListener('click', openProModal);
+
+    document.getElementById('activateKeyBtn').addEventListener('click', () => {
+      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+      const msg = document.getElementById('keyMsg');
+      if (verifyKey(key)) {
+        localStorage.setItem('vietbill_pro_key', key);
+        isPro = true;
+        applyProState();
+        render();
+        msg.style.color = '#047857';
+        msg.textContent = 'Kích hoạt PRO thành công! Đã mở khóa không giới hạn số phiếu & xuất CSV.';
+      } else {
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Key không hợp lệ. Vui lòng kiểm tra lại định dạng.';
+      }
+    });
+
+    document.getElementById('bulkInput').value = SAMPLE_RENT;
+    applyProState();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VietQR Standee Studio — Tạo Bảng QR Quầy Thu Ngân (A5/A4) cho Quán & Shop</title>
+  <meta name="description" content="Tự thiết kế và in Bảng QR chuyển khoản để bàn cho quán cà phê, trà sữa, tạp hóa, spa, shop bán lẻ kèm mật khẩu Wi-Fi & 20+ ngân hàng VietQR miễn phí." />
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --primary: #0f766e; --accent: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.5;
+    }
+    .topbar {
+      background: #0f172a; color: #f8fafc; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar a { color: #94a3b8; text-decoration: none; font-size: 0.88rem; }
+    .topbar a:hover { color: #fff; }
+    .pro-pill {
+      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      border: none; background: var(--accent); color: #1c1917;
+    }
+    .pro-pill.unlocked { background: #10b981; color: #052e16; }
+
+    .layout {
+      max-width: 1260px; margin: 20px auto; padding: 0 16px 48px;
+      display: grid; grid-template-columns: 420px 1fr; gap: 22px; align-items: start;
+    }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .panel h2 { font-size: 0.98rem; font-weight: 800; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+    }
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .theme-btn {
+      padding: 9px 8px; border-radius: 10px; border: 2px solid var(--border); background: #fff;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .theme-btn.active { border-color: var(--primary); background: #f0fdfa; color: var(--primary); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .btn {
+      padding: 9px 15px; border-radius: 9px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e1; }
+
+    /* Standee Canvas Preview (A5 ratio ~ 148x210) */
+    .stage { display: flex; justify-content: center; padding: 14px; background: #e2e8f0; border-radius: 16px; }
+    .standee {
+      width: 440px; max-width: 100%; min-height: 622px; border-radius: 22px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22); position: relative;
+      transition: all 0.25s ease;
+    }
+    .standee.theme-emerald { background: linear-gradient(160deg, #065f46 0%, #0f766e 55%, #042f2e 100%); color: #ffffff; }
+    .standee.theme-crimson { background: linear-gradient(160deg, #991b1b 0%, #dc2626 55%, #450a0a 100%); color: #ffffff; }
+    .standee.theme-minimal { background: #ffffff; color: #0f172a; border: 2px solid #0f172a; }
+    .standee.theme-luxury { background: linear-gradient(160deg, #111827 0%, #1f2937 60%, #030712 100%); color: #fde68a; border: 2px solid #d97706; }
+    .standee.theme-coffee { background: linear-gradient(160deg, #451a03 0%, #78350f 55%, #271003 100%); color: #fef3c7; }
+    .standee.theme-ocean { background: linear-gradient(160deg, #1e3a8a 0%, #0284c7 60%, #0c4a6e 100%); color: #ffffff; }
+
+    .st-head { padding: 26px 24px 12px; text-align: center; }
+    .st-logo { max-height: 56px; max-width: 150px; object-fit: contain; margin: 0 auto 8px; display: none; border-radius: 10px; }
+    .st-shop { font-size: 1.55rem; font-weight: 900; letter-spacing: -0.01em; line-height: 1.2; }
+    .st-sub { font-size: 0.9rem; opacity: 0.88; margin-top: 4px; }
+
+    .st-qr-wrap {
+      margin: 8px 26px; background: #ffffff; color: #0f172a; border-radius: 18px;
+      padding: 16px 16px 14px; text-align: center; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+    }
+    .st-scan-label {
+      display: inline-block; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em;
+      padding: 4px 12px; border-radius: 999px; background: #0f172a; color: #ffffff; margin-bottom: 10px;
+    }
+    .st-qr-wrap img { width: 235px; max-width: 100%; border-radius: 10px; display: block; margin: 0 auto; }
+    .st-bank-info { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1; }
+    .st-acc { font-size: 1.12rem; font-weight: 900; letter-spacing: 0.04em; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .st-owner { font-size: 0.92rem; font-weight: 800; color: #0f172a; }
+    .st-bank-name { font-size: 0.8rem; color: #475569; font-weight: 700; }
+
+    .st-foot { padding: 14px 24px 18px; text-align: center; }
+    .st-wifi {
+      display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      padding: 8px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.14);
+      font-size: 0.84rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .standee.theme-minimal .st-wifi { background: #f1f5f9; color: #0f172a; }
+    .st-hotline { font-size: 0.84rem; opacity: 0.9; }
+    .st-watermark {
+      margin-top: 10px; font-size: 0.7rem; opacity: 0.72; letter-spacing: 0.02em;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .editor-col, .toolbar, .modal-backdrop { display: none !important; }
+      .layout { display: block; margin: 0; padding: 0; max-width: none; }
+      .stage { background: #fff; padding: 0; }
+      .standee { width: 148mm; min-height: 205mm; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <strong>VietQR Standee Studio</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../vietbill/index.html">VietBill Pro</a>
+      <a href="../ecom-profit/index.html">EcomProfit VN</a>
+    </div>
+    <button class="pro-pill" id="proBtn">Nâng cấp PRO — 49.000đ ($2 USDT)</button>
+  </div>
+
+  <main class="layout">
+    <section class="panel editor-col">
+      <h2>1. Chọn mẫu bảng QR để bàn</h2>
+      <div class="theme-grid" id="themeGrid">
+        <button class="theme-btn active" data-theme="emerald">Ngọc Lục Bảo</button>
+        <button class="theme-btn" data-theme="crimson">Đỏ Techcom</button>
+        <button class="theme-btn" data-theme="minimal">Tối giản Trắng</button>
+        <button class="theme-btn" data-theme="coffee">Cà Phê (PRO)</button>
+        <button class="theme-btn" data-theme="luxury">Đen Vàng (PRO)</button>
+        <button class="theme-btn" data-theme="ocean">Xanh Biển (PRO)</button>
+      </div>
+
+      <h2>2. Thông tin Quán / Cửa hàng</h2>
+      <div class="field">
+        <label>Tên Quán / Shop / Spa</label>
+        <input id="shopName" value="TIỆM CÀ PHÊ PHỐ CỔ" />
+      </div>
+      <div class="field">
+        <label>Slogan / Lời chào khách</label>
+        <input id="shopSub" value="Quét mã thanh toán nhanh — Không cần nhập số tài khoản" />
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Logo Quán (PRO)</label>
+          <input type="file" id="logoUpload" accept="image/*" />
+        </div>
+        <div class="field">
+          <label>Hotline / Zalo quán</label>
+          <input id="hotline" value="Hotline / Ship: 0912 345 678" />
+        </div>
+      </div>
+
+      <h2 style="margin-top:12px">3. Tài khoản nhận VietQR</h2>
+      <div class="row2">
+        <div class="field">
+          <label>Ngân hàng</label>
+          <select id="bankId">
+            <option value="TCB">Techcombank</option>
+            <option value="VCB">Vietcombank</option>
+            <option value="MB">MB Bank</option>
+            <option value="ACB">ACB</option>
+            <option value="BIDV">BIDV</option>
+            <option value="ICB">VietinBank</option>
+            <option value="TPB">TPBank</option>
+            <option value="VPB">VPBank</option>
+            <option value="VIB">VIB</option>
+            <option value="STB">Sacombank</option>
+            <option value="SHB">SHB</option>
+            <option value="MSB">MSB</option>
+            <option value="OCB">OCB</option>
+            <option value="HDB">HDBank</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Số tài khoản</label>
+          <input id="bankAcc" value="19036495308011" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Tên chủ tài khoản (Không dấu)</label>
+        <input id="bankOwner" value="VU TAN TAI" />
+      </div>
+
+      <h2 style="margin-top:12px">4. Tiện ích khách hàng (Tùy chọn)</h2>
+      <div class="row2">
+        <div class="field"><label>Tên Wi-Fi quán</label><input id="wifiName" value="PhoCo_Coffee_5G" /></div>
+        <div class="field"><label>Mật khẩu Wi-Fi</label><input id="wifiPass" value="88888888" /></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="window.print()">In bảng A5 / Xuất PDF sắc nét</button>
+        <a class="btn btn-outline" href="../vietbill/index.html">Tạo Hóa đơn gắn QR động →</a>
+      </div>
+
+      <div class="stage">
+        <div class="standee theme-emerald" id="standeeCard">
+          <div class="st-head">
+            <img id="previewLogo" class="st-logo" alt="Logo" />
+            <div class="st-shop" id="pShopName"></div>
+            <div class="st-sub" id="pShopSub"></div>
+          </div>
+
+          <div class="st-qr-wrap">
+            <div class="st-scan-label">QUÉT VIETQR • NAPAS 247</div>
+            <img id="pQrImg" alt="Mã VietQR thanh toán" />
+            <div class="st-bank-info">
+              <div class="st-bank-name" id="pBankName"></div>
+              <div class="st-acc" id="pBankAcc"></div>
+              <div class="st-owner" id="pBankOwner"></div>
+            </div>
+          </div>
+
+          <div class="st-foot">
+            <div class="st-wifi" id="pWifiBox"></div>
+            <div class="st-hotline" id="pHotline"></div>
+            <div class="st-watermark" id="pWatermark">
+              Thiết kế miễn phí bởi PayDesk Studio • Nâng cấp PRO (49k) để xóa dòng này & mở khóa 6 mẫu cao cấp
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="proModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:1.12rem">Mở khóa PRO trọn đời (49.000đ / $2 USDT)</h3>
+        <button class="btn btn-outline" onclick="closeProModal()" style="padding:4px 10px">✕</button>
+      </div>
+      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px">
+        1 key mở khóa cả <strong>VietQR Standee Studio</strong> (xóa dòng credit, gắn Logo quán, 3 mẫu Coffee/Luxury/Ocean) lẫn <strong>VietBill Pro</strong>.
+      </p>
+      <div style="text-align:center;background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">
+        <img id="proPayQr" style="width:180px;border-radius:8px" alt="VietQR PRO" />
+        <div style="font-size:0.86rem;font-weight:800;margin-top:6px">Techcombank • 1903 6495 3080 11 • VU TAN TAI</div>
+        <div style="font-size:0.8rem;color:#475569" id="proOrderMemo">Nội dung CK: QRPRO</div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;margin-bottom:12px;font-size:0.78rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <strong style="color:#92400e">Hoặc $2 USDT (BNB Smart Chain / BEP20):</strong>
+          <button class="btn btn-outline" style="padding:3px 8px;font-size:0.74rem" onclick="navigator.clipboard.writeText('0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB');this.textContent='Đã copy ✓'">Copy ví</button>
+        </div>
+        <code style="word-break:break-all;color:#78350f">0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB</code>
+      </div>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;margin-bottom:12px;font-size:0.8rem;color:#166534">
+        <strong>Sau khi chuyển khoản, nhận License Key ngay:</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+          <a id="ghOrderLink" class="btn btn-primary" style="padding:6px 10px;font-size:0.78rem;text-decoration:none" target="_blank" rel="noopener">Gửi mã đơn (Nhận key nhanh)</a>
+          <a id="mailOrderLink" class="btn btn-outline" style="padding:6px 10px;font-size:0.78rem;text-decoration:none">Gửi qua Email</a>
+        </div>
+      </div>
+      <div class="field">
+        <label>Nhập License Key để kích hoạt ngay:</label>
+        <div style="display:flex;gap:8px">
+          <input id="licenseInput" placeholder="VD: QRPRO-XXXX-XXXX-XXXX" />
+          <button class="btn btn-primary" id="activateKeyBtn">Kích hoạt</button>
+        </div>
+        <div id="keyMsg" style="font-size:0.82rem;margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../assets/qr.js"></script>
+  <script src="../../assets/vietqr-emv-browser.js"></script>
+  <script>
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const SALT = 'PAYDESK2026SALT';
+    const PRO_THEMES = new Set(['coffee', 'luxury', 'ocean']);
+
+    function buildVietQrUrl(bankId, accNo, amount, memo, owner) {
+      return VietQrOffline.toSvgDataUri(bankId, accNo, amount, memo);
+    }
+
+    function buildPayQrUrl(memo) {
+      return VietQrOffline.toSvgDataUri('TCB', '19036495308011', 49000, memo);
+    }
+
+    function computeCheck(body) {
+      let h1 = 2166136261 >>> 0;
+      let h2 = 0x9E3779B9 >>> 0;
+      const str = body + SALT;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        h1 = (h1 ^ code) >>> 0;
+        h1 = Math.imul(h1, 16777619) >>> 0;
+        h2 = (((h2 << 5) ^ (h2 >>> 3) ^ Math.imul(code, i + 17)) >>> 0);
+      }
+      let mixed = (h1 ^ h2) >>> 0;
+      let out = '';
+      for (let i = 0; i < 4; i++) {
+        out += ALPHABET[mixed % ALPHABET.length];
+        mixed = (Math.floor(mixed / ALPHABET.length) ^ 0x5A3C) >>> 0;
+      }
+      return out;
+    }
+
+    function verifyKey(raw) {
+      const parts = (raw || '').trim().toUpperCase().split('-');
+      if (parts.length !== 4) return false;
+      const [prefix, p1, p2, chk] = parts;
+      if (!['VBPRO', 'QRPRO', 'ALLPRO'].includes(prefix)) return false;
+      if (p1.length !== 4 || p2.length !== 4 || chk.length !== 4) return false;
+      return computeCheck(prefix + '-' + p1 + '-' + p2) === chk;
+    }
+
+    let isPro = verifyKey(localStorage.getItem('vietbill_pro_key') || '');
+    let currentTheme = 'emerald';
+
+    function applyProState() {
+      const btn = document.getElementById('proBtn');
+      const wm = document.getElementById('pWatermark');
+      if (isPro) {
+        btn.textContent = '✓ Đã kích hoạt PRO';
+        btn.classList.add('unlocked');
+        wm.style.display = 'none';
+      } else {
+        btn.textContent = 'Nâng cấp PRO — 49.000đ ($2 USDT)';
+        btn.classList.remove('unlocked');
+        wm.style.display = 'block';
+      }
+    }
+
+    function render() {
+      const bankSel = document.getElementById('bankId');
+      const bankId = bankSel.value;
+      const bankLabel = bankSel.options[bankSel.selectedIndex].text;
+      const acc = document.getElementById('bankAcc').value.replace(/\s+/g, '');
+      const owner = document.getElementById('bankOwner').value.toUpperCase();
+      const wifiName = document.getElementById('wifiName').value.trim();
+      const wifiPass = document.getElementById('wifiPass').value.trim();
+
+      document.getElementById('pShopName').textContent = document.getElementById('shopName').value;
+      document.getElementById('pShopSub').textContent = document.getElementById('shopSub').value;
+      document.getElementById('pBankName').textContent = bankLabel.toUpperCase();
+      document.getElementById('pBankAcc').textContent = acc.replace(/(\d{4})(?=\d)/g, '$1 ');
+      document.getElementById('pBankOwner').textContent = owner;
+      document.getElementById('pHotline').textContent = document.getElementById('hotline').value;
+
+      const wifiBox = document.getElementById('pWifiBox');
+      if (wifiName || wifiPass) {
+        wifiBox.style.display = 'inline-flex';
+        wifiBox.textContent = 'Wi-Fi: ' + wifiName + (wifiPass ? '  •  Pass: ' + wifiPass : '');
+      } else {
+        wifiBox.style.display = 'none';
+      }
+
+      document.getElementById('pQrImg').src = buildVietQrUrl(bankId, acc, 0, '', owner);
+      document.getElementById('standeeCard').className = 'standee theme-' + currentTheme;
+    }
+
+    document.querySelectorAll('#themeGrid .theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.theme;
+        if (PRO_THEMES.has(theme) && !isPro) {
+          openProModal();
+          return;
+        }
+        document.querySelectorAll('#themeGrid .theme-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTheme = theme;
+        render();
+      });
+    });
+
+    ['shopName', 'shopSub', 'hotline', 'bankId', 'bankAcc', 'bankOwner', 'wifiName', 'wifiPass'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', render);
+    });
+
+    document.getElementById('logoUpload').addEventListener('change', (e) => {
+      if (!isPro) {
+        e.target.value = '';
+        openProModal();
+        return;
+      }
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.getElementById('previewLogo');
+        img.src = reader.result;
+        img.style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function openProModal() {
+      const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const memo = 'QRPRO ' + rand;
+      document.getElementById('proOrderMemo').textContent = 'Số tiền: 49.000đ • Nội dung CK: ' + memo;
+      document.getElementById('proPayQr').src = buildPayQrUrl(memo);
+      const ghBase = ['https:', '', 'github.com', 'vutantai95', 'paydesk-tools', 'issues', 'new'].join('/');
+      const ghQs = new URLSearchParams({
+        title: '[ORDER] ' + memo,
+        labels: 'order',
+        body: 'Sản phẩm: VietQR Standee Pro (49.000đ / $2 USDT)\nMã đơn CK: ' + memo + '\nPhương thức (VietQR hoặc TxHash BEP20): '
+      });
+      document.getElementById('ghOrderLink').href = ghBase + '?' + ghQs.toString();
+      document.getElementById('mailOrderLink').href = 'mailto:vutantai95@gmail.com?subject=' + encodeURIComponent('[VietQR Standee Pro] Nhận License Key - ' + memo) + '&body=' + encodeURIComponent('Mình đã chuyển khoản đơn ' + memo + ' (49.000đ / $2 USDT). Gửi giúp mình License Key nhé!');
+      document.getElementById('proModal').classList.add('open');
+    }
+    function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
+    document.getElementById('proBtn').addEventListener('click', openProModal);
+
+    document.getElementById('activateKeyBtn').addEventListener('click', () => {
+      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+      const msg = document.getElementById('keyMsg');
+      if (verifyKey(key)) {
+        localStorage.setItem('vietbill_pro_key', key);
+        isPro = true;
+        applyProState();
+        msg.style.color = '#047857';
+        msg.textContent = 'Kích hoạt PRO thành công! Đã mở khóa tất cả mẫu cao cấp & upload logo.';
+      } else {
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Key không hợp lệ. Định dạng đúng: QRPRO-XXXX-XXXX-XXXX hoặc ALLPRO-XXXX-XXXX-XXXX.';
+      }
+    });
+
+    applyProState();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcomProfit VN 2026 — Tính Lãi Thực Shopee & TikTok Shop</title>
+  <meta name="description" content="Tính chính xác phí cố định, phí thanh toán, Freeship Xtra, Voucher Xtra, Affiliate, Ads, hoàn hàng và ROAS hòa vốn cho chủ shop Shopee & TikTok Shop Việt Nam 2026." />
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: rgba(148,163,184,0.2);
+      --text: #f1f5f9; --muted: #94a3b8; --green: #10b981; --amber: #f59e0b; --red: #ef4444; --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .topbar { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .topbar a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+    .topbar a:hover { color: #fff; }
+    .wrap { max-width: 1120px; margin: 22px auto; padding: 0 16px 48px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .preset-btn {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .preset-btn.active { background: var(--green); color: #052e16; border-color: var(--green); }
+    .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field input {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 0.94rem;
+    }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.45rem; font-weight: 900; margin-top: 4px; }
+    .breakdown-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 0.9rem; }
+    .bar-wrap { height: 14px; border-radius: 999px; overflow: hidden; display: flex; margin: 14px 0; background: #0f172a; }
+    .alert { padding: 12px 14px; border-radius: 10px; font-size: 0.88rem; margin-top: 14px; font-weight: 600; }
+    .alert.ok { background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .alert.bad { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .btn { padding: 10px 16px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; font-size: 0.9rem; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;gap:14px;align-items:center">
+      <strong>EcomProfit VN 2026</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../vietbill/index.html">VietBill Pro (Hóa đơn VietQR)</a>
+    </div>
+    <span style="font-size:0.82rem;color:var(--muted)">Công cụ miễn phí giúp chủ shop tránh bán lỗ</span>
+  </div>
+
+  <div class="wrap">
+    <h1 style="font-size:1.65rem;margin-bottom:6px">Tính Lãi Thực & ROAS Hòa Vốn Shopee / TikTok Shop</h1>
+    <p style="color:var(--muted);margin-bottom:16px">Nhập nhanh giá vốn, phí sàn, Affiliate và quảng cáo để biết chính xác mỗi đơn lời bao nhiêu tiền.</p>
+
+    <div class="presets">
+      <button class="preset-btn active" data-preset="shopee">Shopee Thường (2026)</button>
+      <button class="preset-btn" data-preset="shopee_mall">Shopee Mall</button>
+      <button class="preset-btn" data-preset="tiktok">TikTok Shop VN</button>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Thông số sản phẩm & Phí sàn</h2>
+        <div class="row2">
+          <div class="field"><label>Giá bán sau giảm (VNĐ)</label><input type="number" id="sellPrice" value="249000" step="1000" /></div>
+          <div class="field"><label>Giá nhập / Giá vốn (VNĐ)</label><input type="number" id="cogs" value="95000" step="1000" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Voucher shop tự trợ giá (VNĐ)</label><input type="number" id="shopVoucher" value="10000" step="1000" /></div>
+          <div class="field"><label>Đóng gói + Nhân công / đơn (VNĐ)</label><input type="number" id="packing" value="8000" step="1000" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Phí cố định sàn (%)</label><input type="number" id="fixedFee" value="4.0" step="0.1" /></div>
+          <div class="field"><label>Phí thanh toán (%)</label><input type="number" id="payFee" value="4.91" step="0.01" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Gói Freeship / Voucher Xtra (%)</label><input type="number" id="serviceFee" value="6.0" step="0.1" /></div>
+          <div class="field"><label>Hoa hồng Affiliate / KOC (%)</label><input type="number" id="affFee" value="5.0" step="0.5" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Chi phí quảng cáo / đơn (VNĐ)</label><input type="number" id="adsCost" value="25000" step="1000" /></div>
+          <div class="field"><label>Tỷ lệ hoàn / bom hàng (%)</label><input type="number" id="returnRate" value="3.0" step="0.5" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Thuế TMĐT / Hộ kinh doanh (%)</label><input type="number" id="taxRate" value="1.5" step="0.1" /></div>
+          <div class="field"><label>Mục tiêu biên lợi nhuận (%)</label><input type="number" id="targetMargin" value="25" step="1" /></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Kết quả lãi thực trên mỗi đơn hàng</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Lãi ròng / đơn</div>
+            <div class="kpi-val" id="outNet">0 đ</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Biên lợi nhuận ròng</div>
+            <div class="kpi-val" id="outMargin">0%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">ROAS hòa vốn (tối thiểu)</div>
+            <div class="kpi-val" style="color:var(--blue)" id="outRoas">0x</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Giá bán gợi ý đạt mục tiêu</div>
+            <div class="kpi-val" style="color:var(--amber)" id="outSuggested">0 đ</div>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div id="barCogs" style="background:#64748b" title="Giá vốn + đóng gói"></div>
+          <div id="barPlatform" style="background:#f59e0b" title="Phí sàn + Affiliate + Thuế"></div>
+          <div id="barAds" style="background:#38bdf8" title="Quảng cáo + Hoàn hàng"></div>
+          <div id="barProfit" style="background:#10b981" title="Lãi ròng"></div>
+        </div>
+
+        <div class="breakdown-row"><span>Doanh thu thực nhận (sau voucher shop)</span><strong id="bRev">0 đ</strong></div>
+        <div class="breakdown-row"><span>Tổng phí sàn + Affiliate + Thuế</span><span id="bPlatform">0 đ</span></div>
+        <div class="breakdown-row"><span>Giá vốn + Đóng gói</span><span id="bCogs">0 đ</span></div>
+        <div class="breakdown-row"><span>Quảng cáo + Dự phòng hoàn hàng</span><span id="bAdsRet">0 đ</span></div>
+
+        <div class="alert ok" id="adviceBox"></div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+          <button class="btn btn-green" id="copyBtn">Copy báo cáo gửi Zalo</button>
+          <button class="btn btn-outline" id="shareLinkBtn">Copy link bảng tính này</button>
+          <a class="btn btn-outline" href="../vietbill/index.html" style="text-decoration:none">Tạo hóa đơn VietQR →</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0)) + ' đ';
+    const PRESETS = {
+      shopee: { fixedFee: 4.0, payFee: 4.91, serviceFee: 6.0, affFee: 5.0, taxRate: 1.5 },
+      shopee_mall: { fixedFee: 8.0, payFee: 4.91, serviceFee: 6.0, affFee: 5.0, taxRate: 1.5 },
+      tiktok: { fixedFee: 5.0, payFee: 3.0, serviceFee: 4.5, affFee: 8.0, taxRate: 1.5 }
+    };
+
+    const ids = ['sellPrice','cogs','shopVoucher','packing','fixedFee','payFee','serviceFee','affFee','adsCost','returnRate','taxRate','targetMargin'];
+    const val = (id) => Number(document.getElementById(id).value || 0);
+
+    function calc() {
+      const sell = val('sellPrice');
+      const voucher = val('shopVoucher');
+      const rev = Math.max(0, sell - voucher);
+      const cogs = val('cogs');
+      const pack = val('packing');
+      const pctSum = (val('fixedFee') + val('payFee') + val('serviceFee') + val('affFee') + val('taxRate')) / 100;
+      const platformFee = rev * pctSum;
+      const ads = val('adsCost');
+      const retLoss = (pack + ads + rev * 0.03) * (val('returnRate') / 100);
+      const totalCogs = cogs + pack;
+      const net = rev - totalCogs - platformFee - ads - retLoss;
+      const margin = rev > 0 ? (net / rev) * 100 : 0;
+
+      const profitBeforeAds = rev - totalCogs - platformFee - retLoss;
+      const breakEvenRoas = profitBeforeAds > 0 ? rev / profitBeforeAds : 99;
+
+      const targetM = val('targetMargin') / 100;
+      const denom = 1 - pctSum - targetM;
+      const suggested = denom > 0.05 ? Math.ceil(((totalCogs + ads + retLoss) / denom + voucher) / 1000) * 1000 : 0;
+
+      const outNet = document.getElementById('outNet');
+      outNet.textContent = fmt(net);
+      outNet.style.color = net >= 0 ? 'var(--green)' : 'var(--red)';
+      const outMargin = document.getElementById('outMargin');
+      outMargin.textContent = `${margin.toFixed(1)}%`;
+      outMargin.style.color = margin >= 15 ? 'var(--green)' : (margin >= 0 ? 'var(--amber)' : 'var(--red)');
+      document.getElementById('outRoas').textContent = breakEvenRoas >= 99 ? 'Lỗ trước Ads' : `${breakEvenRoas.toFixed(2)}x`;
+      document.getElementById('outSuggested').textContent = suggested ? fmt(suggested) : 'Không khả thi';
+
+      document.getElementById('bRev').textContent = fmt(rev);
+      document.getElementById('bPlatform').textContent = `${fmt(platformFee)} (${(pctSum * 100).toFixed(2)}%)`;
+      document.getElementById('bCogs').textContent = fmt(totalCogs);
+      document.getElementById('bAdsRet').textContent = fmt(ads + retLoss);
+
+      const safeRev = Math.max(rev, 1);
+      document.getElementById('barCogs').style.width = `${Math.min(100, (totalCogs / safeRev) * 100)}%`;
+      document.getElementById('barPlatform').style.width = `${Math.min(100, (platformFee / safeRev) * 100)}%`;
+      document.getElementById('barAds').style.width = `${Math.min(100, ((ads + retLoss) / safeRev) * 100)}%`;
+      document.getElementById('barProfit').style.width = `${Math.max(0, (net / safeRev) * 100)}%`;
+
+      const box = document.getElementById('adviceBox');
+      if (net < 0) {
+        box.className = 'alert bad';
+        box.textContent = `CẢNH BÁO LỖ: Mỗi đơn đang âm ${fmt(Math.abs(net))}. Cần tăng giá lên tối thiểu ${fmt(suggested)} hoặc giảm Ads/Affiliate.`;
+      } else if (margin < 15) {
+        box.className = 'alert bad';
+        box.textContent = `BIÊN LÃI MỎNG (${margin.toFixed(1)}%): Chỉ cần Ads đắt thêm ${fmt(net)}/đơn là hòa vốn. Để đạt lãi ${val('targetMargin')}%, nên bán khoảng ${fmt(suggested)}.`;
+      } else {
+        box.className = 'alert ok';
+        box.textContent = `AN TOÀN: Biên lãi ${margin.toFixed(1)}% (${fmt(net)}/đơn). Ngân sách Ads tối đa cho phép là ${fmt(profitBeforeAds)}/đơn (ROAS hòa vốn ${breakEvenRoas.toFixed(2)}x).`;
+      }
+    }
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = PRESETS[btn.dataset.preset];
+        Object.entries(p).forEach(([k, v]) => { document.getElementById(k).value = v; });
+        calc();
+      });
+    });
+
+    ids.forEach((id) => document.getElementById(id).addEventListener('input', calc));
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      const shareUrl = buildShareUrl();
+      const text = [
+        'BÁO CÁO TÍNH LÃI SÀN (EcomProfit VN 2026)',
+        `- Giá bán: ${fmt(val('sellPrice'))} | Giá vốn: ${fmt(val('cogs'))}`,
+        `- Tổng phí sàn + Affiliate + Thuế: ${document.getElementById('bPlatform').textContent}`,
+        `- Lãi ròng / đơn: ${document.getElementById('outNet').textContent} (${document.getElementById('outMargin').textContent})`,
+        `- ROAS hòa vốn: ${document.getElementById('outRoas').textContent}`,
+        `- Giá bán đề xuất: ${document.getElementById('outSuggested').textContent}`,
+        `- Xem / chỉnh trực tiếp bảng tính: ${shareUrl}`
+      ].join('\n');
+      navigator.clipboard.writeText(text).then(() => alert('Đã copy báo cáo kèm link bảng tính! Dán ngay vào Zalo.'));
+    });
+
+    function buildShareUrl() {
+      const qs = new URLSearchParams();
+      ids.forEach((id) => qs.set(id, document.getElementById(id).value));
+      return location.origin + location.pathname + '#' + qs.toString();
+    }
+
+    document.getElementById('shareLinkBtn').addEventListener('click', (e) => {
+      navigator.clipboard.writeText(buildShareUrl()).then(() => {
+        e.target.textContent = 'Đã copy link ✓';
+        setTimeout(() => { e.target.textContent = 'Copy link bảng tính này'; }, 1800);
+      });
+    });
+
+    if (location.hash.length > 1) {
+      try {
+        const qs = new URLSearchParams(location.hash.slice(1));
+        ids.forEach((id) => { if (qs.has(id)) document.getElementById(id).value = qs.get(id); });
+      } catch (e) {}
+    }
+
+    calc();
+  </script>
+</body>
+</html>

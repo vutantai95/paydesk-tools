@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vutantai95.github.io/paydesk-tools/sitemap.xml

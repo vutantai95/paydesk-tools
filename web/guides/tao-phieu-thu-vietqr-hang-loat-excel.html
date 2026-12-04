@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cách tạo phiếu thu tiền trọ, học phí gắn mã VietQR hàng loạt từ Excel gửi Zalo</title>
+  <meta name="description" content="Hướng dẫn chủ nhà trọ, căn hộ dịch vụ và trung tâm gia sư cách dán bảng Excel để tạo hàng loạt phiếu thu gắn mã VietQR tự động điền số tiền, gửi Zalo trong 1 phút." />
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:rgba(148,163,184,0.2); --text:#f1f5f9; --muted:#94a3b8; --green:#10b981; --blue:#38bdf8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.7; }
+    a { color:var(--blue); text-decoration:none; }
+    .topbar { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .topbar a { color:var(--muted); font-size:0.9rem; }
+    .topbar a:hover { color:#fff; }
+    article { max-width:840px; margin:28px auto; padding:0 18px 64px; }
+    h1 { font-size:clamp(1.6rem, 3vw, 2.2rem); line-height:1.25; margin-bottom:12px; }
+    h2 { font-size:1.28rem; margin:26px 0 10px; color:#6ee7b7; }
+    p { margin-bottom:14px; color:#cbd5e1; }
+    .cta-box { background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.4); border-radius:14px; padding:18px; margin:20px 0; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:10px 16px; border-radius:9px; font-weight:800; background:var(--green); color:#052e16; }
+    pre { background:#0b1224; border:1px solid var(--border); padding:14px; border-radius:10px; overflow-x:auto; color:#e2e8f0; font-size:0.86rem; margin:14px 0; }
+    ol { padding-left:22px; margin-bottom:16px; color:#cbd5e1; }
+    li { margin-bottom:8px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <strong style="color:#fff">PayDesk Guides</strong>
+      <a href="../index.html">← Trang chủ</a>
+      <a href="../tools/vietbulk/index.html">VietBulk QR</a>
+      <a href="../tools/vietqr-standee/index.html">Bảng QR Quầy</a>
+    </div>
+  </div>
+
+  <article>
+    <h1>Cách tạo phiếu thu tiền trọ &amp; học phí gắn mã VietQR hàng loạt từ Excel trong 1 phút</h1>
+    <p>Mỗi đầu tháng, chủ dãy trọ 20–50 phòng hoặc giáo viên quản lý nhiều lớp học thường mất 1–2 tiếng tính điện nước rồi nhắn tin số tài khoản cho từng người. Khách chuyển khoản thường gõ nhầm tiền hoặc quên ghi mã phòng khiến khâu đối soát cực kỳ mệt mỏi.</p>
+
+    <div class="cta-box">
+      <div>
+        <strong style="color:#fff">Tự động hóa ngay bằng VietBulk QR</strong>
+        <div style="font-size:0.88rem;color:var(--muted)">Copy 4 cột từ Excel -> dán vào trình duyệt -> ra ngay hàng loạt phiếu thu gắn mã VietQR riêng từng phòng.</div>
+      </div>
+      <a class="btn" href="../tools/vietbulk/index.html">Mở VietBulk QR ngay →</a>
+    </div>
+
+    <h2>3 bước tạo hàng loạt phiếu thu VietQR không cần cài phần mềm</h2>
+    <ol>
+      <li><strong>Chuẩn bị 4 cột trong Excel hoặc Google Sheets:</strong> Tên phòng/Học viên, Chi tiết điện nước/môn học, Tổng số tiền (VNĐ), và Mã nội dung chuyển khoản (ví dụ: <code>P101 T12</code>).</li>
+      <li><strong>Copy &amp; Dán vào <a href="../tools/vietbulk/index.html">VietBulk QR</a>:</strong> Chọn ngân hàng nhận tiền (hỗ trợ Techcombank, Vietcombank, MB, ACB, BIDV, VietinBank, TPBank, VPBank...) và nhập số tài khoản.</li>
+      <li><strong>Gửi Zalo hoặc In PDF A4:</strong> Bấm <em>Copy tin nhắn Zalo</em> trên từng phiếu để gửi kèm link mã QR điền sẵn đúng tiền, hoặc bấm <em>In / Xuất PDF A4</em> để dán trước cửa phòng.</li>
+    </ol>
+
+    <h2>Định dạng dữ liệu mẫu (Copy-Paste chạy ngay)</h2>
+    <pre>Phòng 101 - Anh Minh | Tiền phòng 3tr + Điện 245k + Nước 100k | 3345000 | P101 T12
+Phòng 102 - Chị Lan  | Tiền phòng 3.2tr + Điện 180k + Nước 100k | 3480000 | P102 T12
+Phòng 201 - Bạn Huy  | Tiền phòng 2.8tr + Điện 150k + Xe 100k  | 3050000 | P201 T12</pre>
+
+    <h2>Tối ưu đối soát &amp; mở rộng cho 50–500 phòng</h2>
+    <p>Khi mỗi phòng có đúng <strong>mã nội dung chuyển khoản cố định</strong> (ví dụ <code>P101 T12</code>) gắn cứng bên trong mã VietQR, khách chỉ cần mở app ngân hàng quét là tự động điền đủ số tiền và mã phòng. Bản PRO (49.000đ / $2 USDT trọn đời) cho phép tạo không giới hạn số phiếu mỗi lần dán và xuất thẳng file CSV danh sách đối soát.</p>
+
+    <div class="cta-box">
+      <div>
+        <strong style="color:#fff">Dùng thử ngay với bảng Excel của bạn</strong>
+        <div style="font-size:0.88rem;color:var(--muted)">Hoàn toàn riêng tư — dữ liệu chạy 100% ngay trên trình duyệt của bạn.</div>
+      </div>
+      <a class="btn" href="../tools/vietbulk/index.html">Tạo phiếu thu VietQR →</a>
+    </div>
+  </article>
+</body>
+</html>

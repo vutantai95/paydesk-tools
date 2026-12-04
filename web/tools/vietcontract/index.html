@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VietContract — Tạo Hợp Đồng Dịch Vụ Freelancer & Biên Bản Nghiệm Thu miễn phí</title>
+  <meta name="description" content="Soạn nhanh Hợp đồng dịch vụ Freelancer chuẩn Việt Nam, tự động tính đặt cọc & thanh toán theo giai đoạn, xuất PDF/in A4 ngay lập tức." />
+  <style>
+    :root { --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0; --primary:#1d4ed8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    .topbar { background:#0f172a; color:#fff; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .topbar a { color:#94a3b8; text-decoration:none; font-size:0.88rem; }
+    .topbar a:hover { color:#fff; }
+    .layout { max-width:1300px; margin:20px auto; padding:0 16px 40px; display:grid; grid-template-columns:410px 1fr; gap:20px; align-items:start; }
+    @media (max-width:960px){ .layout { grid-template-columns:1fr; } }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; }
+    .panel h2 { font-size:0.98rem; font-weight:800; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .field { margin-bottom:10px; }
+    .field label { display:block; font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:4px; }
+    .field input, .field textarea, .field select { width:100%; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; font-family:inherit; font-size:0.88rem; }
+    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .btn { padding:9px 14px; border-radius:8px; font-weight:700; font-size:0.88rem; cursor:pointer; border:1px solid transparent; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-outline { background:#fff; color:var(--ink); border-color:#cbd5e1; }
+    .doc-sheet { background:#fff; border:1px solid var(--border); border-radius:12px; padding:38px 42px; font-family:"Times New Roman", Georgia, serif; font-size:15px; line-height:1.65; color:#111827; box-shadow:0 10px 28px rgba(15,23,42,0.06); }
+    .doc-center { text-align:center; }
+    .doc-h1 { font-size:19px; font-weight:700; margin:16px 0 4px; text-transform:uppercase; }
+    .doc-sec { font-weight:700; margin-top:14px; text-transform:uppercase; }
+    .sig-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:34px; text-align:center; }
+    .watermark { margin-top:30px; padding-top:10px; border-top:1px solid #e2e8f0; text-align:center; font-family:sans-serif; font-size:11px; color:#94a3b8; }
+    @media print {
+      body { background:#fff; }
+      .topbar, .editor-col, .toolbar { display:none !important; }
+      .layout { display:block; margin:0; padding:0; max-width:none; }
+      .doc-sheet { border:none; box-shadow:none; padding:10px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;gap:14px;align-items:center">
+      <strong>VietContract</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../vietbill/index.html">VietBill Pro (Hóa đơn VietQR)</a>
+      <a href="../ecom-profit/index.html">EcomProfit VN</a>
+    </div>
+    <span style="font-size:0.82rem;color:#94a3b8">Bộ công cụ miễn phí cho Freelancer VN</span>
+  </div>
+
+  <main class="layout">
+    <section class="panel editor-col">
+      <h2>1. Thông tin Hợp đồng</h2>
+      <div class="row2">
+        <div class="field"><label>Số hợp đồng</label><input id="cCode" value="01/2026/HĐDV" /></div>
+        <div class="field"><label>Ngày ký</label><input type="date" id="cDate" /></div>
+      </div>
+      <div class="field"><label>Địa điểm ký</label><input id="cPlace" value="TP. Hồ Chí Minh" /></div>
+
+      <h2 style="margin-top:14px">2. Bên A (Khách hàng thuê)</h2>
+      <div class="field"><label>Tên cá nhân / Công ty</label><input id="aName" value="Công ty TNHH Thương Mại Minh Phát" /></div>
+      <div class="row2">
+        <div class="field"><label>Đại diện / Chức vụ</label><input id="aRep" value="Ông Nguyễn Văn A — Giám đốc" /></div>
+        <div class="field"><label>CCCD / MST</label><input id="aId" value="0312345678" /></div>
+      </div>
+      <div class="field"><label>Địa chỉ / Điện thoại</label><input id="aAddr" value="Quận 1, TP.HCM • 0909 111 222" /></div>
+
+      <h2 style="margin-top:14px">3. Bên B (Freelancer / Đơn vị thực hiện)</h2>
+      <div class="field"><label>Họ tên / Studio</label><input id="bName" value="Trần Minh Anh" /></div>
+      <div class="row2">
+        <div class="field"><label>Số CCCD</label><input id="bId" value="079095001234" /></div>
+        <div class="field"><label>Điện thoại / Email</label><input id="bPhone" value="0912 345 678" /></div>
+      </div>
+      <div class="field"><label>Tài khoản ngân hàng nhận tiền</label><input id="bBank" value="Techcombank — STK: 19036495308011 — Chủ TK: VU TAN TAI" /></div>
+
+      <h2 style="margin-top:14px">4. Phạm vi công việc & Thanh toán</h2>
+      <div class="field"><label>Nội dung dịch vụ</label><textarea id="scope" rows="3">Thiết kế bộ nhận diện thương hiệu & giao diện Landing Page bán hàng chuẩn Responsive (bao gồm tối đa 03 lần chỉnh sửa miễn phí).</textarea></div>
+      <div class="row2">
+        <div class="field"><label>Tổng giá trị (VNĐ)</label><input type="number" id="totalVal" value="8000000" step="100000" /></div>
+        <div class="field"><label>Tỷ lệ đặt cọc (%)</label><input type="number" id="depositPct" value="50" min="0" max="100" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Thời hạn bàn giao</label><input id="deadline" value="10 ngày làm việc kể từ ngày nhận cọc" /></div>
+        <div class="field"><label>Bảo hành / Hỗ trợ</label><input id="warranty" value="15 ngày sau khi nghiệm thu" /></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <button class="btn btn-primary" onclick="window.print()">In / Xuất PDF A4 chuẩn</button>
+        <button class="btn btn-outline" id="copyDocBtn">Copy nội dung sang Word/Docs</button>
+        <a class="btn btn-outline" href="../vietbill/index.html">Tạo hóa đơn thu cọc VietQR →</a>
+      </div>
+
+      <article class="doc-sheet" id="docSheet"></article>
+    </section>
+  </main>
+
+  <script>
+    const fmt = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0));
+    document.getElementById('cDate').valueAsDate = new Date();
+    const ids = ['cCode','cDate','cPlace','aName','aRep','aId','aAddr','bName','bId','bPhone','bBank','scope','totalVal','depositPct','deadline','warranty'];
+    const v = (id) => document.getElementById(id).value;
+
+    function render() {
+      const total = Number(v('totalVal') || 0);
+      const depPct = Number(v('depositPct') || 0);
+      const depAmt = Math.round(total * depPct / 100);
+      const remAmt = total - depAmt;
+      const d = v('cDate') ? v('cDate').split('-') : ['2026','12','05'];
+      const dateText = 'ngày ' + d[2] + ' tháng ' + d[1] + ' năm ' + d[0];
+
+      document.getElementById('docSheet').innerHTML = `
+        <div class="doc-center">
+          <div><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong></div>
+          <div><u><strong>Độc lập – Tự do – Hạnh phúc</strong></u></div>
+          <div style="margin-top:6px;font-style:italic">${v('cPlace')}, ${dateText}</div>
+          <div class="doc-h1">HỢP ĐỒNG CUNG CẤP DỊCH VỤ</div>
+          <div>Số: ${v('cCode')}</div>
+        </div>
+
+        <p style="margin-top:12px"><em>Căn cứ Bộ luật Dân sự nước Cộng hòa Xã hội Chủ nghĩa Việt Nam hiện hành; Căn cứ nhu cầu và thỏa thuận của hai bên, hôm nay chúng tôi gồm:</em></p>
+
+        <div class="doc-sec">BÊN A (BÊN SỬ DỤNG DỊCH VỤ): ${v('aName')}</div>
+        <div>- Đại diện: ${v('aRep')} | CCCD/MST: ${v('aId')}</div>
+        <div>- Địa chỉ / Liên hệ: ${v('aAddr')}</div>
+
+        <div class="doc-sec">BÊN B (BÊN CUNG CẤP DỊCH VỤ): ${v('bName')}</div>
+        <div>- Số CCCD: ${v('bId')} | Liên hệ: ${v('bPhone')}</div>
+        <div>- Tài khoản thanh toán: ${v('bBank')}</div>
+
+        <div class="doc-sec">ĐIỀU 1: NỘI DUNG CÔNG VIỆC & THỜI HẠN</div>
+        <div>1.1. Bên B thực hiện cung cấp dịch vụ cho Bên A: ${v('scope')}</div>
+        <div>1.2. Thời hạn hoàn thành và bàn giao: <strong>${v('deadline')}</strong>.</div>
+        <div>1.3. Thời gian hỗ trợ chỉnh sửa/bảo hành kỹ thuật sau nghiệm thu: <strong>${v('warranty')}</strong>.</div>
+
+        <div class="doc-sec">ĐIỀU 2: GIÁ TRỊ HỢP ĐỒNG & PHƯƠNG THỨC THANH TOÁN</div>
+        <div>2.1. Tổng giá trị hợp đồng: <strong>${fmt(total)} VNĐ</strong>.</div>
+        <div>2.2. Đợt 1 (Đặt cọc ${depPct}%): Bên A thanh toán <strong>${fmt(depAmt)} VNĐ</strong> ngay khi ký hợp đồng để Bên B khởi động công việc.</div>
+        <div>2.3. Đợt 2 (Tất toán ${100 - depPct}%): Bên A thanh toán <strong>${fmt(remAmt)} VNĐ</strong> trong vòng 03 ngày làm việc sau khi hai bên xác nhận nghiệm thu bàn giao.</div>
+        <div>2.4. Hình thức: Chuyển khoản ngân hàng (hoặc VietQR) vào tài khoản của Bên B nêu trên.</div>
+
+        <div class="doc-sec">ĐIỀU 3: QUYỀN SỞ HỮU TRÍ TUỆ & BẢO MẬT</div>
+        <div>3.1. Toàn bộ quyền sở hữu sản phẩm bàn giao được chuyển giao cho Bên A sau khi Bên A hoàn tất 100% nghĩa vụ thanh toán.</div>
+        <div>3.2. Hai bên cam kết bảo mật thông tin kinh doanh, tài liệu và dữ liệu cung cấp cho nhau trong suốt quá trình hợp tác.</div>
+
+        <div class="doc-sec">ĐIỀU 4: ĐIỀU KHOẢN CHUNG</div>
+        <div>Hợp đồng có hiệu lực kể từ ngày ký, được lập thành 02 (hai) bản có giá trị pháp lý như nhau, mỗi bên giữ 01 (một) bản.</div>
+
+        <div class="sig-grid">
+          <div><strong>ĐẠI DIỆN BÊN A</strong><br/><em>(Ký, ghi rõ họ tên)</em><br/><br/><br/><br/>${v('aRep')}</div>
+          <div><strong>ĐẠI DIỆN BÊN B</strong><br/><em>(Ký, ghi rõ họ tên)</em><br/><br/><br/><br/>${v('bName')}</div>
+        </div>
+        <div class="watermark">Soạn thảo nhanh bởi VietContract — PayDesk Studio • Tài liệu mẫu tham khảo cho giao dịch dân sự cơ bản.</div>
+      `;
+    }
+
+    ids.forEach((id) => document.getElementById(id).addEventListener('input', render));
+    document.getElementById('copyDocBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(document.getElementById('docSheet').innerText)
+        .then(() => alert('Đã copy toàn bộ hợp đồng! Anh/chị chỉ cần dán vào Word hoặc Google Docs.'));
+    });
+    render();
+  </script>
+</body>
+</html>
