@@ -15,6 +15,7 @@ A suite of fast, privacy-first web utilities that run **100% locally in your bro
 | **VietContract** (`web/tools/vietcontract/`) | Vietnamese Freelancers & Studios | Vietnamese service contract generator with automatic deposit/milestone breakdown & Word/PDF export |
 | **NEON PULSE** (`web/tools/neon-pulse/`) | Casual Arcade & Mobile Players | 60 FPS one-tap orbital reflex game with Daily Challenge seeds, Web Audio synth & friend challenge links |
 | **Custom Services & White-Label** (`web/services/`) | Shops, Businesses & Agencies | Productized automation scripts ($15), White-Label source packs ($20), and custom web micro-tools ($40) |
+| **Curated Stack & Resources** (`web/resources/`) | Shop Owners, Freelancers & Devs | Cost-optimized infrastructure directory (VPS, domains, VietQR, Web3 & Ecom tools) |
 
 ## Offline Core Architecture
 - `web/assets/qr.js`: Pure JavaScript ISO/IEC 18004 QR Code SVG encoder (Versions 1–10, Byte Mode, GF(256) Reed-Solomon).
