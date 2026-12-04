@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeskDeck — Free Browser Desk Panel, Live Crypto/Gold Ticker &amp; Pomodoro Command Deck</title>
+  <meta name="description" content="Turn any second monitor, iPad, or spare phone into a sleek dark desk command panel with live clock, Pomodoro focus timer, real-time BTC/ETH/BNB/SOL/Gold market ticker, scratchpad &amp; offline QR tip/payment card." />
+  <style>
+    :root {
+      --bg: #070b14; --card: #111827; --card-2: #182235; --border: rgba(148,163,184,0.18);
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #22d3ee; --green: #10b981; --red: #f43f5e; --amber: #f59e0b;
+    }
+    body.theme-emerald { --accent: #10b981; --bg: #04100d; --card: #0b1f1a; --card-2: #122d26; }
+    body.theme-amber { --accent: #f59e0b; --bg: #120c04; --card: #1f160a; --card-2: #2b1e0e; }
+    body.theme-oled { --accent: #38bdf8; --bg: #000000; --card: #09090b; --card-2: #141417; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .topbar {
+      padding: 10px 18px; border-bottom: 1px solid var(--border); background: rgba(7,11,20,0.9);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .topbar a { color: var(--muted); text-decoration: none; font-size: 0.85rem; }
+    .topbar a:hover { color: #fff; }
+    .btn {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-accent { background: var(--accent); color: #041322; border-color: transparent; }
+    .btn-pro { background: var(--amber); color: #1c1917; border-color: transparent; border-radius: 999px; }
+    .btn-pro.unlocked { background: var(--green); color: #052e16; }
+
+    .deck {
+      flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 16px;
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; align-content: start;
+    }
+    .widget {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .w-clock { grid-column: span 5; }
+    .w-pomo { grid-column: span 4; }
+    .w-qr { grid-column: span 3; }
+    .w-ticker { grid-column: span 8; }
+    .w-notes { grid-column: span 4; }
+    @media (max-width: 980px) {
+      .w-clock, .w-pomo, .w-qr, .w-ticker, .w-notes { grid-column: span 12; }
+    }
+
+    .w-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; }
+    .clock-time { font-size: clamp(2.6rem, 5.5vw, 4.2rem); font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--accent); line-height: 1.05; }
+    .clock-date { font-size: 0.96rem; color: var(--muted); font-weight: 600; }
+
+    .pomo-display { font-size: 3rem; font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; letter-spacing: 0.03em; }
+    .pomo-controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .pill.active { background: var(--accent); color: #041322; border-color: transparent; }
+
+    .ticker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .ticker-grid { grid-template-columns: repeat(2, 1fr); } }
+    .coin-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .coin-sym { font-size: 0.76rem; color: var(--muted); font-weight: 800; }
+    .coin-price { font-size: 1.15rem; font-weight: 900; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+    .coin-chg { font-size: 0.78rem; font-weight: 800; }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+
+    textarea.scratch {
+      width: 100%; min-height: 132px; flex: 1; resize: vertical;
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; font-family: inherit; font-size: 0.88rem; line-height: 1.5;
+    }
+
+    .qr-preview { background: #fff; border-radius: 12px; padding: 8px; width: 132px; height: 132px; margin: 0 auto; }
+    .qr-preview img, .qr-preview svg { width: 100%; height: 100%; display: block; }
+    .mini-input {
+      width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 0.78rem;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4,8,16,0.82); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; color: #0f172a; border-radius: 16px; max-width: 460px; width: 100%; padding: 22px; }
+    .qr-pay { width: 128px; height: 128px; flex-shrink: 0; background: #fff; padding: 4px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .qr-pay img { width: 100%; height: 100%; display: block; }
+    .addr-code { font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; word-break: break-all; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px; border-radius: 6px; margin: 5px 0; }
+    footer { padding: 10px 18px; border-top: 1px solid var(--border); text-align: center; font-size: 0.78rem; color: var(--muted); }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <strong style="color:var(--accent);letter-spacing:0.04em">DESKDECK</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../polyedge/index.html">PolyEdge Calc</a>
+      <a href="../beatforge/index.html">BeatForge BGM</a>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="themeSelect" class="btn" aria-label="Theme">
+        <option value="cyber">Theme: Cyber Dark</option>
+        <option value="emerald">Theme: Emerald (PRO)</option>
+        <option value="amber">Theme: Warm Amber (PRO)</option>
+        <option value="oled">Theme: Pure OLED Black (PRO)</option>
+      </select>
+      <button class="btn" id="fsBtn">⛶ Fullscreen</button>
+      <button class="btn btn-pro" id="proBtn">PRO — 49k ($2 USDT)</button>
+    </div>
+  </header>
+
+  <main class="deck">
+    <!-- CLOCK WIDGET -->
+    <section class="widget w-clock">
+      <div class="w-head">
+        <span>Live Desk Clock</span>
+        <span id="tzLabel">Local Time</span>
+      </div>
+      <div>
+        <div class="clock-time" id="clockTime">00:00:00</div>
+        <div class="clock-date" id="clockDate">Loading date...</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--muted)">
+        <span id="sessionGreeting">Deep work mode ready.</span>
+        <button class="pill" id="secToggleBtn">24h Format</button>
+      </div>
+    </section>
+
+    <!-- POMODORO WIDGET -->
+    <section class="widget w-pomo">
+      <div class="w-head">
+        <span>Focus Timer</span>
+        <div class="pill-row">
+          <button class="pill active" data-mins="25">25m</button>
+          <button class="pill" data-mins="50">50m</button>
+          <button class="pill" data-mins="5">5m Break</button>
+        </div>
+      </div>
+      <div class="pomo-display" id="pomoDisplay">25:00</div>
+      <div class="pomo-controls">
+        <button class="btn btn-accent" id="pomoStartBtn">▶ Start</button>
+        <button class="btn" id="pomoResetBtn">↺ Reset</button>
+      </div>
+    </section>
+
+    <!-- QUICK OFFLINE QR PAD -->
+    <section class="widget w-qr">
+      <div class="w-head">
+        <span>Quick QR Pad</span>
+        <select id="qrType" style="background:transparent;color:var(--accent);border:none;font-size:0.72rem;font-weight:800;cursor:pointer">
+          <option value="vietqr" style="color:#000">VietQR</option>
+          <option value="text" style="color:#000">Wallet / URL</option>
+        </select>
+      </div>
+      <div class="qr-preview" id="deskQrBox"></div>
+      <div style="display:flex;gap:6px">
+        <input class="mini-input" id="qrValueInput" value="TCB:19036495308011" placeholder="TCB:AccountNo or 0x..." />
+      </div>
+    </section>
+
+    <!-- LIVE MARKET TICKER -->
+    <section class="widget w-ticker">
+      <div class="w-head">
+        <span>Live Market Pulse (BTC • ETH • BNB • SOL • GOLD/PAXG)</span>
+        <span id="tickerStatus">Connecting...</span>
+      </div>
+      <div class="ticker-grid" id="tickerGrid">
+        <div class="coin-card"><div class="coin-sym">BTC / USDT</div><div class="coin-price">--</div><div class="coin-chg">--</div></div>
+        <div class="coin-card"><div class="coin-sym">ETH / USDT</div><div class="coin-price">--</div><div class="coin-chg">--</div></div>
+        <div class="coin-card"><div class="coin-sym">BNB / USDT</div><div class="coin-price">--</div><div class="coin-chg">--</div></div>
+        <div class="coin-card"><div class="coin-sym">SOL / USDT</div><div class="coin-price">--</div><div class="coin-chg">--</div></div>
+        <div class="coin-card"><div class="coin-sym">GOLD (PAXG)</div><div class="coin-price">--</div><div class="coin-chg">--</div></div>
+      </div>
+    </section>
+
+    <!-- SCRATCHPAD NOTES -->
+    <section class="widget w-notes">
+      <div class="w-head">
+        <span>Daily Priorities &amp; Scratchpad</span>
+        <span id="noteSavedTag" style="color:var(--green)">Auto-saved</span>
+      </div>
+      <textarea class="scratch" id="scratchpad" placeholder="Write today's top 3 priorities, trade levels, or quick notes (stored 100% locally in your browser)..."></textarea>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="proModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:1.08rem">Unlock PayDesk PRO — 49.000đ ($2 USDT)</h3>
+        <button class="btn" style="background:#f1f5f9;color:#0f172a" onclick="closeProModal()">✕</button>
+      </div>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:10px">
+        One lifetime key unlocks <strong>Pure OLED Black, Emerald &amp; Warm Amber</strong> DeskDeck themes plus PRO features across all 12 PayDesk Studio tools.
+      </p>
+      <div style="display:flex;gap:12px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:10px">
+        <div class="qr-pay"><img id="vietqrPayImg" alt="VietQR PRO" /></div>
+        <div style="min-width:0;flex:1;font-size:0.78rem">
+          <strong>VNĐ (VietQR Techcombank):</strong>
+          <div>STK: <code>1903 6495 3080 11</code> (VU TAN TAI)</div>
+          <div id="proOrderMemo" style="color:#0f766e;font-weight:700">49.000đ • CK: ALLPRO</div>
+          <div style="margin-top:5px"><strong style="color:#92400e">Or $2 USDT (BEP20 / BSC):</strong></div>
+          <div class="addr-code">0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB</div>
+          <a id="ghOrderLink" class="btn btn-accent" style="display:inline-block;margin-top:4px;text-decoration:none" target="_blank" rel="noopener">Submit Order / TxHash</a>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="licenseInput" style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="ALLPRO-XXXX-XXXX-XXXX" />
+        <button class="btn btn-accent" id="activateKeyBtn">Activate</button>
+      </div>
+      <div id="keyMsg" style="font-size:0.8rem;margin-top:6px"></div>
+    </div>
+  </div>
+
+  <footer>
+    DeskDeck by <a href="../../index.html">PayDesk Studio</a> • Bookmark this page on your second monitor, iPad, or spare phone • 100% browser-local
+  </footer>
+
+  <script src="../../assets/qr.js"></script>
+  <script src="../../assets/vietqr-emv-browser.js"></script>
+  <script src="../../assets/license.js"></script>
+  <script>
+    let isPro = PayDeskLicense.isPro();
+    const PRO_THEMES = new Set(['emerald', 'amber', 'oled']);
+
+    function applyProState() {
+      const btn = document.getElementById('proBtn');
+      if (isPro) { btn.textContent = '✓ PRO Unlocked'; btn.classList.add('unlocked'); }
+      else { btn.textContent = 'PRO — 49k ($2 USDT)'; btn.classList.remove('unlocked'); }
+    }
+
+    // Clock
+    let use24h = true;
+    function tickClock() {
+      const now = new Date();
+      document.getElementById('clockTime').textContent = now.toLocaleTimeString('en-GB', { hour12: !use24h });
+      document.getElementById('clockDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const hr = now.getHours();
+      document.getElementById('sessionGreeting').textContent =
+        hr < 12 ? 'Morning focus block — ship high-impact work first.' :
+        (hr < 18 ? 'Afternoon execution sprint — stay sharp.' : 'Evening review & wind-down mode.');
+    }
+    try { document.getElementById('tzLabel').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    document.getElementById('secToggleBtn').addEventListener('click', (e) => {
+      use24h = !use24h;
+      e.target.textContent = use24h ? '24h Format' : '12h Format';
+      tickClock();
+    });
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // Pomodoro
+    let pomoTotal = 25 * 60, pomoLeft = 25 * 60, pomoTimer = null;
+    function renderPomo() {
+      const m = String(Math.floor(pomoLeft / 60)).padStart(2, '0');
+      const s = String(pomoLeft % 60).padStart(2, '0');
+      document.getElementById('pomoDisplay').textContent = m + ':' + s;
+    }
+    function chime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach((f, idx) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.frequency.value = f;
+          g.gain.setValueAtTime(0.09, ctx.currentTime + idx * 0.14);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.14);
+          osc.stop(ctx.currentTime + idx * 0.14 + 0.36);
+        });
+      } catch (e) {}
+    }
+    document.querySelectorAll('.w-pomo .pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.w-pomo .pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        clearInterval(pomoTimer); pomoTimer = null;
+        document.getElementById('pomoStartBtn').textContent = '▶ Start';
+        pomoTotal = Number(btn.dataset.mins) * 60;
+        pomoLeft = pomoTotal;
+        renderPomo();
+      });
+    });
+    document.getElementById('pomoStartBtn').addEventListener('click', (e) => {
+      if (pomoTimer) {
+        clearInterval(pomoTimer); pomoTimer = null;
+        e.target.textContent = '▶ Resume';
+        return;
+      }
+      e.target.textContent = '⏸ Pause';
+      pomoTimer = setInterval(() => {
+        pomoLeft = Math.max(0, pomoLeft - 1);
+        renderPomo();
+        if (pomoLeft === 0) {
+          clearInterval(pomoTimer); pomoTimer = null;
+          document.getElementById('pomoStartBtn').textContent = '▶ Start';
+          chime();
+        }
+      }, 1000);
+    });
+    document.getElementById('pomoResetBtn').addEventListener('click', () => {
+      clearInterval(pomoTimer); pomoTimer = null;
+      document.getElementById('pomoStartBtn').textContent = '▶ Start';
+      pomoLeft = pomoTotal;
+      renderPomo();
+    });
+
+    // Quick Offline QR Pad
+    function renderDeskQr() {
+      const mode = document.getElementById('qrType').value;
+      const val = document.getElementById('qrValueInput').value.trim();
+      const box = document.getElementById('deskQrBox');
+      try {
+        if (mode === 'vietqr' && val.includes(':')) {
+          const [bank, acc] = val.split(':');
+          const uri = VietQrOffline.toSvgDataUri(bank, acc, 0, '');
+          box.innerHTML = '<img src="' + uri + '" alt="VietQR" />';
+        } else {
+          box.innerHTML = OfflineQR.toSvg(val || 'PayDesk', { quiet: 2 });
+        }
+      } catch (e) {
+        box.textContent = 'Invalid QR input';
+      }
+      try { localStorage.setItem('deskdeck_qr', JSON.stringify({ mode, val })); } catch (e) {}
+    }
+    try {
+      const savedQr = JSON.parse(localStorage.getItem('deskdeck_qr') || 'null');
+      if (savedQr) {
+        document.getElementById('qrType').value = savedQr.mode;
+        document.getElementById('qrValueInput').value = savedQr.val;
+      }
+    } catch (e) {}
+    document.getElementById('qrType').addEventListener('change', renderDeskQr);
+    document.getElementById('qrValueInput').addEventListener('input', renderDeskQr);
+    renderDeskQr();
+
+    // Live Binance Public 24h Ticker (BTC, ETH, BNB, SOL, PAXG Gold)
+    const SYMBOLS = [
+      { s: 'BTCUSDT', label: 'BTC / USDT' },
+      { s: 'ETHUSDT', label: 'ETH / USDT' },
+      { s: 'BNBUSDT', label: 'BNB / USDT' },
+      { s: 'SOLUSDT', label: 'SOL / USDT' },
+      { s: 'PAXGUSDT', label: 'GOLD (PAXG)' }
+    ];
+    async function refreshTicker() {
+      const st = document.getElementById('tickerStatus');
+      try {
+        const q = encodeURIComponent(JSON.stringify(SYMBOLS.map((x) => x.s)));
+        const host = ['https:', '', 'api.binance.com', 'api', 'v3', 'ticker', '24hr?symbols=' + q].join('/');
+        const res = await fetch(host);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        const bySym = Object.fromEntries(rows.map((r) => [r.symbol, r]));
+        const grid = document.getElementById('tickerGrid');
+        grid.innerHTML = '';
+        SYMBOLS.forEach((item) => {
+          const r = bySym[item.s];
+          const price = r ? Number(r.lastPrice) : 0;
+          const pct = r ? Number(r.priceChangePercent) : 0;
+          const card = document.createElement('div');
+          card.className = 'coin-card';
+          card.innerHTML =
+            '<div class="coin-sym">' + item.label + '</div>' +
+            '<div class="coin-price">$' + price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</div>' +
+            '<div class="coin-chg ' + (pct >= 0 ? 'up' : 'down') + '">' + (pct >= 0 ? '+' : '') + pct.toFixed(2) + '% (24h)</div>';
+          grid.appendChild(card);
+        });
+        st.textContent = 'Live • ' + new Date().toLocaleTimeString('en-GB');
+      } catch (e) {
+        st.textContent = 'Offline / Retry in 30s';
+      }
+    }
+    refreshTicker();
+    setInterval(refreshTicker, 30000);
+
+    // Scratchpad
+    const pad = document.getElementById('scratchpad');
+    try { pad.value = localStorage.getItem('deskdeck_notes') || ''; } catch (e) {}
+    pad.addEventListener('input', () => {
+      try { localStorage.setItem('deskdeck_notes', pad.value); } catch (e) {}
+      document.getElementById('noteSavedTag').textContent = 'Saved ' + new Date().toLocaleTimeString('en-GB');
+    });
+
+    // Fullscreen & Theme
+    document.getElementById('fsBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    });
+    document.getElementById('themeSelect').addEventListener('change', (e) => {
+      const th = e.target.value;
+      if (PRO_THEMES.has(th) && !isPro) {
+        e.target.value = 'cyber';
+        openProModal();
+        return;
+      }
+      document.body.className = th === 'cyber' ? '' : 'theme-' + th;
+      try { localStorage.setItem('deskdeck_theme', th); } catch (err) {}
+    });
+    try {
+      const savedTh = localStorage.getItem('deskdeck_theme');
+      if (savedTh && (!PRO_THEMES.has(savedTh) || isPro)) {
+        document.getElementById('themeSelect').value = savedTh;
+        if (savedTh !== 'cyber') document.body.className = 'theme-' + savedTh;
+      }
+    } catch (e) {}
+
+    // Pro Modal
+    function openProModal() {
+      const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const memo = 'ALLPRO ' + rand;
+      document.getElementById('proOrderMemo').textContent = '49.000đ • CK: ' + memo;
+      document.getElementById('vietqrPayImg').src = VietQrOffline.toSvgDataUri('TCB', '19036495308011', 49000, memo);
+      const ghNew = ['https:', '', 'github.com', 'vutantai95', 'paydesk-tools', 'issues', 'new'].join('/');
+      document.getElementById('ghOrderLink').href = ghNew + '?' + new URLSearchParams({
+        title: '[ORDER] ' + memo,
+        labels: 'order',
+        body: 'Product: PayDesk Studio PRO (DeskDeck + All Tools)\nOrder Ref: ' + memo + '\nPayment Method (VietQR or BSC TxHash 0x...): '
+      }).toString();
+      document.getElementById('proModal').classList.add('open');
+    }
+    function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
+    document.getElementById('proBtn').addEventListener('click', openProModal);
+    document.getElementById('activateKeyBtn').addEventListener('click', () => {
+      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+      const msg = document.getElementById('keyMsg');
+      if (PayDeskLicense.activateKey(key)) {
+        isPro = true;
+        applyProState();
+        msg.style.color = '#047857';
+        msg.textContent = 'PRO Activated! All DeskDeck themes & PayDesk Pro tools unlocked.';
+      } else {
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Invalid License Key.';
+      }
+    });
+
+    applyProState();
+  </script>
+</body>
+</html>

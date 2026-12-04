@@ -311,44 +311,16 @@
 
   <script src="../../assets/qr.js"></script>
   <script src="../../assets/vietqr-emv-browser.js"></script>
+  <script src="../../assets/license.js"></script>
   <script>
     const fmt = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0)) + ' đ';
-    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const SALT = 'PAYDESK2026SALT';
 
     function buildVietQrUrl(bankId, accNo, amount, memo, owner) {
       return VietQrOffline.toSvgDataUri(bankId, accNo, amount, memo);
     }
 
-    function computeCheck(body) {
-      let h1 = 2166136261 >>> 0;
-      let h2 = 0x9E3779B9 >>> 0;
-      const str = body + SALT;
-      for (let i = 0; i < str.length; i++) {
-        const code = str.charCodeAt(i);
-        h1 = (h1 ^ code) >>> 0;
-        h1 = Math.imul(h1, 16777619) >>> 0;
-        h2 = (((h2 << 5) ^ (h2 >>> 3) ^ Math.imul(code, i + 17)) >>> 0);
-      }
-      let mixed = (h1 ^ h2) >>> 0;
-      let out = '';
-      for (let i = 0; i < 4; i++) {
-        out += ALPHABET[mixed % ALPHABET.length];
-        mixed = (Math.floor(mixed / ALPHABET.length) ^ 0x5A3C) >>> 0;
-      }
-      return out;
-    }
-
-    function verifyKey(raw) {
-      const parts = (raw || '').trim().toUpperCase().split('-');
-      if (parts.length !== 4) return false;
-      const [prefix, p1, p2, chk] = parts;
-      if (!['VBPRO', 'ALLPRO'].includes(prefix)) return false;
-      if (p1.length !== 4 || p2.length !== 4 || chk.length !== 4) return false;
-      return computeCheck(prefix + '-' + p1 + '-' + p2) === chk;
-    }
-
-    let isPro = verifyKey(localStorage.getItem('vietbill_pro_key') || '');
+    const verifyKey = (raw) => PayDeskLicense.verifyKey(raw);
+    let isPro = PayDeskLicense.isPro();
     let items = [
       { name: 'Thiết kế giao diện Landing Page bán hàng', qty: 1, price: 1500000 },
       { name: 'Tích hợp mã thanh toán VietQR tự động', qty: 1, price: 350000 }

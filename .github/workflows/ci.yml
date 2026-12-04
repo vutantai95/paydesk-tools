@@ -1,0 +1,42 @@
+name: CI (Offline QR, License Parity & Internal Links)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify Python <-> JS Pro License Key Parity (all 8 prefixes)
+        run: |
+          python -c "import subprocess, sys; sys.path.insert(0,'scripts'); import fulfill_order as f
+          prefixes = ['VBPRO','QRPRO','BULKPRO','CIPRO','PEPRO','BFPRO','SWPRO','ALLPRO']
+          for p in prefixes:
+              k = f.generate_key(p)
+              out = subprocess.check_output(['node','-e',f'const L=require(\"./web/assets/license.js\"); if(!L.verifyKey(\"{k}\")) process.exit(1); console.log(\"OK\", \"{k}\");'], text=True).strip()
+              print(out)"
+      - name: Verify Offline QR & EMVCo VietQR Browser Modules
+        run: |
+          node -e "const fs=require('fs'), vm=require('vm'); const ctx={TextEncoder, encodeURIComponent, console}; ctx.globalThis=ctx; vm.runInNewContext(fs.readFileSync('web/assets/qr.js','utf8'), ctx); vm.runInNewContext(fs.readFileSync('web/assets/vietqr-emv-browser.js','utf8'), ctx); const p=ctx.VietQrOffline.buildPayload('TCB','19036495308011',49000,'PayDesk Pro'); if(!p.endsWith('6304'+p.slice(-4))) process.exit(1); const uri=ctx.VietQrOffline.toSvgDataUri('TCB','19036495308011',49000,'PayDesk Pro'); if(!uri.startsWith('data:image/svg+xml')) process.exit(1); console.log('OFFLINE_QR_OK', uri.length);"
+      - name: Verify Zero Broken Internal Links across all HTML pages
+        run: |
+          python -c "import pathlib, re, sys
+          web = pathlib.Path('web')
+          broken = []
+          for f in web.rglob('*.html'):
+              txt = f.read_text(encoding='utf-8')
+              for m in re.finditer(r'(?:href|src)=[\x27\"]([^\x27\"#?]+)', txt):
+                  ref = m.group(1).strip()
+                  if not ref or ref.startswith(('http:','https:','mailto:','data:','javascript:','//')): continue
+                  if not (f.parent / ref).resolve().exists(): broken.append((str(f), ref))
+          print('BROKEN_LINKS:', len(broken), broken)
+          sys.exit(1 if broken else 0)"

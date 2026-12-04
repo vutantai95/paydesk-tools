@@ -63,6 +63,12 @@
     <h2>3. Multi-Outcome Dutch-Book Arbitrage</h2>
     <p>In mutually exclusive events (e.g., 4 candidates where exactly one resolves to $1.00), if the sum of all YES ask prices drops below $1.00 (say $0.96), allocating capital proportionally to each leg locks a risk-free <strong>+4.17%</strong> gross spread regardless of which outcome wins.</p>
 
+    <h2>4. Cross-Venue Hedging (Polymarket vs. Kalshi)</h2>
+    <div class="formula">
+      Combined Cost = YES_VenueA × (1 + fee_A) + (1 - YES_VenueB) × (1 + fee_B)
+    </div>
+    <p>When the same binary event trades at different implied probabilities on two venues — for example, YES at <strong>$0.54</strong> on Polymarket and YES at <strong>$0.62</strong> on Kalshi (meaning NO costs $0.38 on Kalshi) — buying YES on Venue A and NO on Venue B costs roughly <strong>$0.92</strong> before fees for a guaranteed $1.00 payout. Use Tab 3 (<em>Cross-Venue Hedge</em>) in <a href="../tools/polyedge/index.html">PolyEdge Calc</a> to verify fee-adjusted net ROI and exact capital split per venue, or run automated CLI matching via <code>polyedge-cli</code>.</p>
+
     <div class="cta-box">
       <div>
         <strong style="color:#fff">Test your next trade setup with PolyEdge Calc</strong>

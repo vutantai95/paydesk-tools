@@ -275,9 +275,8 @@
 
   <script src="../../assets/qr.js"></script>
   <script src="../../assets/vietqr-emv-browser.js"></script>
+  <script src="../../assets/license.js"></script>
   <script>
-    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const SALT = 'PAYDESK2026SALT';
     const PRO_THEMES = new Set(['coffee', 'luxury', 'ocean']);
 
     function buildVietQrUrl(bankId, accNo, amount, memo, owner) {
@@ -288,35 +287,8 @@
       return VietQrOffline.toSvgDataUri('TCB', '19036495308011', 49000, memo);
     }
 
-    function computeCheck(body) {
-      let h1 = 2166136261 >>> 0;
-      let h2 = 0x9E3779B9 >>> 0;
-      const str = body + SALT;
-      for (let i = 0; i < str.length; i++) {
-        const code = str.charCodeAt(i);
-        h1 = (h1 ^ code) >>> 0;
-        h1 = Math.imul(h1, 16777619) >>> 0;
-        h2 = (((h2 << 5) ^ (h2 >>> 3) ^ Math.imul(code, i + 17)) >>> 0);
-      }
-      let mixed = (h1 ^ h2) >>> 0;
-      let out = '';
-      for (let i = 0; i < 4; i++) {
-        out += ALPHABET[mixed % ALPHABET.length];
-        mixed = (Math.floor(mixed / ALPHABET.length) ^ 0x5A3C) >>> 0;
-      }
-      return out;
-    }
-
-    function verifyKey(raw) {
-      const parts = (raw || '').trim().toUpperCase().split('-');
-      if (parts.length !== 4) return false;
-      const [prefix, p1, p2, chk] = parts;
-      if (!['VBPRO', 'QRPRO', 'ALLPRO'].includes(prefix)) return false;
-      if (p1.length !== 4 || p2.length !== 4 || chk.length !== 4) return false;
-      return computeCheck(prefix + '-' + p1 + '-' + p2) === chk;
-    }
-
-    let isPro = verifyKey(localStorage.getItem('vietbill_pro_key') || '');
+    const verifyKey = (raw) => PayDeskLicense.verifyKey(raw);
+    let isPro = PayDeskLicense.isPro();
     let currentTheme = 'emerald';
 
     function applyProState() {

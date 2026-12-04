@@ -1,4 +1,8 @@
-"""Automated on-chain BSC (BEP20) payment verifier & License Key issuer for PayDesk Studio."""
+"""Automated on-chain BSC (BEP20) payment verifier & License Key issuer for PayDesk Studio.
+
+Includes strict TxHash replay-attack protection by scanning closed `order` issues before
+issuing any new Pro License Key.
+"""
 from __future__ import annotations
 
 import json
@@ -52,7 +56,9 @@ def rpc_call(method: str, params: list) -> dict:
     for url in BSC_RPCS:
         try:
             req = urllib.request.Request(
-                url, data=payload, headers={"Content-Type": "application/json", "User-Agent": "PayDeskVerifier/1.0"}
+                url,
+                data=payload,
+                headers={"Content-Type": "application/json", "User-Agent": "PayDeskVerifier/1.1"},
             )
             with urllib.request.urlopen(req, timeout=12) as resp:
                 return json.loads(resp.read().decode())
@@ -103,14 +109,50 @@ def detect_prefix(text: str) -> str:
     return "VBPRO"
 
 
+def collect_fulfilled_tx_hashes() -> set[str]:
+    """Replay-attack protection: gather all TxHashes already fulfilled in closed `order` issues."""
+    res = subprocess.run(
+        [
+            "gh", "issue", "list",
+            "--repo", REPO,
+            "--label", "order",
+            "--state", "closed",
+            "--limit", "200",
+            "--json", "body,comments",
+        ],
+        capture_output=True, text=True, encoding="utf-8", check=False,
+    )
+    if res.returncode != 0:
+        return set()
+    used: set[str] = set()
+    for iss in json.loads(res.stdout or "[]"):
+        for m in TX_RE.findall(iss.get("body") or ""):
+            used.add(m.lower())
+        for cm in iss.get("comments") or []:
+            for m in TX_RE.findall(cm.get("body") or ""):
+                used.add(m.lower())
+    return used
+
+
 def main() -> None:
     res = subprocess.run(
-        ["gh", "issue", "list", "--repo", REPO, "--label", "order", "--state", "open", "--json", "number,title,body,author"],
+        [
+            "gh", "issue", "list",
+            "--repo", REPO,
+            "--label", "order",
+            "--state", "open",
+            "--json", "number,title,body,author",
+        ],
         capture_output=True, text=True, encoding="utf-8", check=False,
     )
     if res.returncode != 0:
         return
     issues = json.loads(res.stdout or "[]")
+    if not issues:
+        return
+
+    used_txs = collect_fulfilled_tx_hashes()
+
     for iss in issues:
         num = iss["number"]
         blob = f"{iss.get('title', '')}\n{iss.get('body', '')}"
@@ -118,6 +160,17 @@ def main() -> None:
         if not m:
             continue
         tx_hash = m.group(0)
+        if tx_hash.lower() in used_txs:
+            subprocess.run(
+                [
+                    "gh", "issue", "comment", str(num), "--repo", REPO,
+                    "--body", f"Transaction `{tx_hash}` has already been redeemed for a previous order. Please provide a new transaction hash or email `vutantai95@gmail.com` if you need support.",
+                ],
+                check=False,
+            )
+            subprocess.run(["gh", "issue", "close", str(num), "--repo", REPO], check=False)
+            continue
+
         prefix = detect_prefix(blob)
         min_usdt = 3.8 if prefix == "ALLPRO" else (2.8 if prefix in {"CIPRO", "PEPRO"} else 1.9)
         chk = verify_bsc_tx(tx_hash, min_usdt)
@@ -125,6 +178,7 @@ def main() -> None:
             continue
 
         key = generate_key(prefix)
+        used_txs.add(tx_hash.lower())
         author = (iss.get("author") or {}).get("login", "there")
         msg = (
             f"Thank you @{author} for supporting **PayDesk Studio**!\n\n"
