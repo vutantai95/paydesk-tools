@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OPC Calc VN 2026 — Tính Lãi &amp; Tiết Kiệm Chi Phí Mô Hình Công Ty Một Người (OPC)</title>
+  <meta name="description" content="So sánh chi phí vận hành Công Ty Một Người (OPC / Solo Business) dùng công cụ tự động hóa so với thuê nhân sự &amp; văn phòng truyền thống tại Việt Nam 2026. Tính ngay lãi ròng, biên lợi nhuận và số tiền tiết kiệm mỗi năm." />
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #131c31; --border: rgba(148,163,184,0.2);
+      --text: #f1f5f9; --muted: #94a3b8; --green: #10b981; --blue: #38bdf8; --amber: #f59e0b; --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 48%);
+      color: var(--text); line-height: 1.55; min-height: 100vh;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    .topbar {
+      background: rgba(11,17,32,0.92); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar a { color: var(--muted); font-size: 0.88rem; }
+    .topbar a:hover { color: #fff; }
+    .wrap { max-width: 1140px; margin: 22px auto; padding: 0 16px 56px; }
+    h1 { font-size: clamp(1.55rem, 3vw, 2.15rem); font-weight: 900; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 0.96rem; margin-bottom: 18px; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .preset-btn {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .preset-btn.active { background: var(--green); color: #052e16; border-color: var(--green); }
+
+    .grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: rgba(19,28,49,0.92); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .card h2 { font-size: 1.02rem; font-weight: 800; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 0.77rem; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .field input {
+      width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 0.92rem;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .kpi { background: #0f172a; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 1.38rem; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .cmp-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.88rem; }
+    .cmp-table th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
+    .cmp-table td { padding: 8px 6px; border-bottom: 1px dashed var(--border); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .verdict { padding: 13px 14px; border-radius: 11px; font-size: 0.88rem; font-weight: 600; margin-top: 14px; background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .btn { padding: 9px 15px; border-radius: 9px; font-weight: 800; font-size: 0.86rem; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .cta-strip {
+      margin-top: 18px; padding: 14px; border-radius: 12px; background: #0f172a;
+      border: 1px solid rgba(56,189,248,0.35); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <strong style="color:#fff">OPC Calc VN 2026</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../../services/index.html">Gói tự động hóa OPC (299k)</a>
+      <a href="../vietcontract/index.html">Soạn Hợp đồng</a>
+    </div>
+    <span style="font-size:0.82rem;color:var(--muted)">Mô hình Công Ty Một Người (One Person Company)</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Tính Lãi &amp; Chi Phí Vận Hành Công Ty Một Người (OPC) 2026</h1>
+    <p class="sub">So sánh trực tiếp bài toán tài chính giữa mô hình <strong>Công ty tinh gọn 1 người (OPC + Phần mềm/Tự động hóa)</strong> và mô hình <strong>thuê nhân sự + văn phòng truyền thống</strong> tại Việt Nam.</p>
+
+    <div class="presets">
+      <button class="preset-btn active" data-preset="agency">Agency / Marketing 1 người</button>
+      <button class="preset-btn" data-preset="edtech">Giáo dục / Phần mềm / Cộng đồng</button>
+      <button class="preset-btn" data-preset="ecom">Shop TMĐT tinh gọn</button>
+      <button class="preset-btn" data-preset="consulting">Tư vấn Tài chính / BĐS</button>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Doanh thu &amp; Mô hình Truyền thống</h2>
+        <div class="row2">
+          <div class="field"><label>Doanh thu mục tiêu / tháng (VNĐ)</label><input type="number" id="monthlyRev" value="45000000" step="1000000" /></div>
+          <div class="field"><label>Thuế &amp; Kế toán dịch vụ (%)</label><input type="number" id="taxPct" value="7" step="0.5" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Số nhân sự truyền thống thay thế</label><input type="number" id="staffCount" value="4" min="1" max="50" /></div>
+          <div class="field"><label>Lương TB + BHXH / nhân sự (VNĐ)</label><input type="number" id="salaryPerStaff" value="11500000" step="500000" /></div>
+        </div>
+        <div class="field"><label>Thuê văn phòng + Điện nước + Khác / tháng (VNĐ)</label><input type="number" id="officeCost" value="8000000" step="500000" /></div>
+
+        <h2 style="margin-top:14px">2. Chi phí Mô hình OPC (Công Ty Một Người)</h2>
+        <div class="row2">
+          <div class="field"><label>Gói công cụ phần mềm &amp; Cloud / tháng (VNĐ)</label><input type="number" id="opcSoftware" value="3500000" step="250000" /></div>
+          <div class="field"><label>Thuê VPS / Tên miền / Email / tháng (VNĐ)</label><input type="number" id="opcInfra" value="500000" step="100000" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Chi phí Quảng cáo / Marketing / tháng (VNĐ)</label><input type="number" id="mktCost" value="5000000" step="500000" /></div>
+          <div class="field"><label>Chi phí CTV ngoài theo dự án (VNĐ)</label><input type="number" id="freelanceCost" value="3000000" step="500000" /></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Kết quả So sánh &amp; Biên Lợi Nhuận OPC</h2>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Lãi ròng OPC / tháng</div>
+            <div class="kpi-val" style="color:var(--green)" id="outOpcProfit">0 đ</div>
+            <div class="kpi-sub" id="outOpcMargin">Biên lãi: 0%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Tiết kiệm so với Truyền thống</div>
+            <div class="kpi-val" style="color:var(--blue)" id="outMonthlySave">0 đ</div>
+            <div class="kpi-sub" id="outYearlySave">≈ 0 đ / năm</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Điểm hòa vốn OPC / tháng</div>
+            <div class="kpi-val" style="color:var(--amber)" id="outOpcBe">0 đ</div>
+            <div class="kpi-sub">Chỉ cần đạt mức này là có lãi</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Điểm hòa vốn Truyền thống</div>
+            <div class="kpi-val" style="color:var(--red)" id="outTradBe">0 đ</div>
+            <div class="kpi-sub">Áp lực cố định hàng tháng</div>
+          </div>
+        </div>
+
+        <table class="cmp-table">
+          <thead>
+            <tr><th>Khoản mục / tháng</th><th class="num">Truyền thống</th><th class="num">Mô hình OPC</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Chi phí cố định (Nhân sự / Phần mềm)</td><td class="num" id="tTradFixed">0 đ</td><td class="num" id="tOpcFixed">0 đ</td></tr>
+            <tr><td>Marketing + CTV + Thuế</td><td class="num" id="tTradVar">0 đ</td><td class="num" id="tOpcVar">0 đ</td></tr>
+            <tr><td><strong>Lợi nhuận ròng / tháng</strong></td><td class="num"><strong id="tTradNet">0 đ</strong></td><td class="num" style="color:var(--green)"><strong id="tOpcNet">0 đ</strong></td></tr>
+            <tr><td><strong>Lợi nhuận ròng / năm (×12)</strong></td><td class="num" id="tTradYear">0 đ</td><td class="num" style="color:var(--green)"><strong id="tOpcYear">0 đ</strong></td></tr>
+          </tbody>
+        </table>
+
+        <div class="verdict" id="verdictBox"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn btn-green" id="copyReportBtn">Copy bảng so sánh gửi Zalo</button>
+          <button class="btn btn-outline" id="shareBtn">Copy link cấu hình này</button>
+        </div>
+
+        <div class="cta-strip">
+          <div style="font-size:0.84rem">
+            <strong style="color:#fff">Muốn cắt khâu lặp lại bằng Script &amp; Tool tự động?</strong>
+            <div style="color:var(--muted)">Đặt gói Script tự động hóa Excel/Telegram/VietQR trọn gói từ 299.000đ.</div>
+          </div>
+          <a class="btn btn-green" href="../../services/index.html">Xem 3 gói tự động hóa →</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0)) + ' đ';
+    const PRESETS = {
+      agency:     { monthlyRev: 45000000, taxPct: 7, staffCount: 4, salaryPerStaff: 11500000, officeCost: 8000000, opcSoftware: 3500000, opcInfra: 500000, mktCost: 5000000, freelanceCost: 3000000 },
+      edtech:     { monthlyRev: 35000000, taxPct: 5, staffCount: 3, salaryPerStaff: 11000000, officeCost: 6000000, opcSoftware: 4000000, opcInfra: 500000, mktCost: 3000000, freelanceCost: 1500000 },
+      ecom:       { monthlyRev: 80000000, taxPct: 1.5, staffCount: 3, salaryPerStaff: 9500000, officeCost: 7000000, opcSoftware: 2000000, opcInfra: 300000, mktCost: 18000000, freelanceCost: 4000000 },
+      consulting: { monthlyRev: 90000000, taxPct: 7, staffCount: 6, salaryPerStaff: 14000000, officeCost: 15000000, opcSoftware: 5000000, opcInfra: 800000, mktCost: 8000000, freelanceCost: 6000000 }
+    };
+    const ids = ['monthlyRev','taxPct','staffCount','salaryPerStaff','officeCost','opcSoftware','opcInfra','mktCost','freelanceCost'];
+    const val = (id) => Number(document.getElementById(id).value || 0);
+
+    function calc() {
+      const rev = val('monthlyRev');
+      const taxRate = val('taxPct') / 100;
+      const taxAmt = rev * taxRate;
+      const mkt = val('mktCost');
+      const fl = val('freelanceCost');
+
+      const tradFixed = val('staffCount') * val('salaryPerStaff') + val('officeCost');
+      const opcFixed = val('opcSoftware') + val('opcInfra');
+      const sharedVar = mkt + fl + taxAmt;
+
+      const tradNet = rev - tradFixed - sharedVar;
+      const opcNet = rev - opcFixed - sharedVar;
+      const saveMonth = tradFixed - opcFixed;
+      const opcMargin = rev > 0 ? (opcNet / rev) * 100 : 0;
+
+      const denom = Math.max(0.05, 1 - taxRate);
+      const opcBe = (opcFixed + mkt + fl) / denom;
+      const tradBe = (tradFixed + mkt + fl) / denom;
+
+      const elOpc = document.getElementById('outOpcProfit');
+      elOpc.textContent = fmt(opcNet);
+      elOpc.style.color = opcNet >= 0 ? 'var(--green)' : 'var(--red)';
+      document.getElementById('outOpcMargin').textContent = 'Biên lợi nhuận ròng: ' + opcMargin.toFixed(1) + '%';
+      document.getElementById('outMonthlySave').textContent = fmt(saveMonth);
+      document.getElementById('outYearlySave').textContent = '≈ ' + fmt(saveMonth * 12) + ' / năm';
+      document.getElementById('outOpcBe').textContent = fmt(opcBe);
+      document.getElementById('outTradBe').textContent = fmt(tradBe);
+
+      document.getElementById('tTradFixed').textContent = fmt(tradFixed);
+      document.getElementById('tOpcFixed').textContent = fmt(opcFixed);
+      document.getElementById('tTradVar').textContent = fmt(sharedVar);
+      document.getElementById('tOpcVar').textContent = fmt(sharedVar);
+      document.getElementById('tTradNet').textContent = fmt(tradNet);
+      document.getElementById('tOpcNet').textContent = fmt(opcNet);
+      document.getElementById('tTradYear').textContent = fmt(tradNet * 12);
+      document.getElementById('tOpcYear').textContent = fmt(opcNet * 12);
+
+      const cutPct = tradFixed > 0 ? (saveMonth / tradFixed) * 100 : 0;
+      document.getElementById('verdictBox').textContent =
+        'Mô hình OPC cắt giảm ' + cutPct.toFixed(0) + '% chi phí cố định (' + fmt(saveMonth) + '/tháng), giúp hạ điểm hòa vốn từ ' +
+        fmt(tradBe) + ' xuống chỉ còn ' + fmt(opcBe) + '/tháng.';
+    }
+
+    function buildUrl() {
+      const qs = new URLSearchParams();
+      ids.forEach((id) => qs.set(id, document.getElementById(id).value));
+      return location.origin + location.pathname + '#' + qs.toString();
+    }
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        Object.entries(PRESETS[btn.dataset.preset]).forEach(([k, v]) => { document.getElementById(k).value = v; });
+        calc();
+      });
+    });
+
+    ids.forEach((id) => document.getElementById(id).addEventListener('input', calc));
+
+    document.getElementById('copyReportBtn').addEventListener('click', () => {
+      const text = [
+        'BẢNG TÍNH MÔ HÌNH CÔNG TY MỘT NGƯỜI (OPC CALC VN 2026)',
+        '- Doanh thu/tháng: ' + fmt(val('monthlyRev')),
+        '- Lãi ròng OPC/tháng: ' + document.getElementById('outOpcProfit').textContent + ' (' + document.getElementById('outOpcMargin').textContent + ')',
+        '- Tiết kiệm cố định so với thuê ' + val('staffCount') + ' nhân sự: ' + document.getElementById('outMonthlySave').textContent + '/tháng (' + document.getElementById('outYearlySave').textContent + ')',
+        '- Điểm hòa vốn OPC: ' + document.getElementById('outOpcBe').textContent + ' vs Truyền thống: ' + document.getElementById('outTradBe').textContent,
+        '- Xem / tùy chỉnh bảng tính: ' + buildUrl()
+      ].join('\n');
+      navigator.clipboard.writeText(text).then(() => alert('Đã copy bảng so sánh OPC! Dán ngay vào Zalo.'));
+    });
+
+    document.getElementById('shareBtn').addEventListener('click', (e) => {
+      navigator.clipboard.writeText(buildUrl()).then(() => {
+        e.target.textContent = 'Đã copy link ✓';
+        setTimeout(() => { e.target.textContent = 'Copy link cấu hình này'; }, 1800);
+      });
+    });
+
+    if (location.hash.length > 1) {
+      try {
+        const qs = new URLSearchParams(location.hash.slice(1));
+        ids.forEach((id) => { if (qs.has(id)) document.getElementById(id).value = qs.get(id); });
+      } catch (e) {}
+    }
+
+    calc();
+  </script>
+</body>
+</html>

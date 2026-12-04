@@ -16,6 +16,7 @@ A suite of fast, privacy-first web utilities that run **100% locally in your bro
 | **NEON PULSE** (`web/tools/neon-pulse/`) | Casual Arcade & Mobile Players | 60 FPS one-tap orbital reflex game with Daily Challenge seeds, Web Audio synth & friend challenge links |
 | **BeatForge Studio** (`web/tools/beatforge/`) | Video Creators & Indie Game Devs | Procedural Lo-fi, Synthwave, Cyberpunk & Arcade beat sequencer with offline 16-bit Stereo `.WAV` export |
 | **ShortsWave Studio** (`web/tools/shortswave/`) | TikTok, Shorts & Podcast Creators | Turn `.WAV`/`.MP3` beats or clips into 9:16/1:1/16:9 waveform visualizer `.WEBM` videos with timed hook captions offline |
+| **OPC Calc VN 2026** (`web/tools/opc-calc/`) | Solo Founders & One-Person Companies (VN) | Compare One-Person Company (OPC) lean automation P&L & break-even vs traditional staff/office overhead |
 | **Custom Services & White-Label** (`web/services/`) | Shops, Businesses & Agencies | Productized automation scripts ($15), White-Label source packs ($20), and custom web micro-tools ($40) |
 | **Curated Stack & Resources** (`web/resources/`) | Shop Owners, Freelancers & Devs | Cost-optimized infrastructure directory (VPS, domains, VietQR, Web3 & Ecom tools) |
 
