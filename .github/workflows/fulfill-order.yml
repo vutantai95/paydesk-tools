@@ -17,7 +17,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify BSC payment & issue Pro key
+      - name: Verify BSC payment & issue ECDSA P-256 signed Pro key
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAYDESK_ECDSA_PRIV_HEX: ${{ secrets.PAYDESK_ECDSA_PRIV_HEX }}
         run: python scripts/fulfill_order.py

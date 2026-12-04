@@ -375,11 +375,10 @@
     function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
     document.getElementById('proBtn').addEventListener('click', openProModal);
 
-    document.getElementById('activateKeyBtn').addEventListener('click', () => {
-      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+    document.getElementById('activateKeyBtn').addEventListener('click', async () => {
+      const key = document.getElementById('licenseInput').value.trim();
       const msg = document.getElementById('keyMsg');
-      if (verifyKey(key)) {
-        localStorage.setItem('vietbill_pro_key', key);
+      if (await PayDeskLicense.activateKey(key)) {
         isPro = true;
         applyProState();
         render();
@@ -387,11 +386,12 @@
         msg.textContent = 'Kích hoạt PRO thành công! Đã mở khóa không giới hạn số phiếu & xuất CSV.';
       } else {
         msg.style.color = '#b91c1c';
-        msg.textContent = 'Key không hợp lệ. Vui lòng kiểm tra lại định dạng.';
+        msg.textContent = 'Key không hợp lệ. Vui lòng dán chính xác chuỗi key PD2 đã được cấp.';
       }
     });
 
     document.getElementById('bulkInput').value = SAMPLE_RENT;
+    PayDeskLicense.onReady((ok) => { isPro = ok; applyProState(); render(); });
     applyProState();
     render();
   </script>

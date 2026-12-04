@@ -1,4 +1,4 @@
-name: CI (Offline QR, License Parity & Internal Links)
+name: CI (ECDSA P-256 License, Offline QR & Internal Links)
 
 on:
   push:
@@ -16,13 +16,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verify Python <-> JS Pro License Key Parity (all 8 prefixes)
+      - name: Verify ECDSA P-256 Python Signing <-> Web Crypto JS Verification & Tamper Rejection
         run: |
-          python -c "import subprocess, sys; sys.path.insert(0,'scripts'); import fulfill_order as f
-          prefixes = ['VBPRO','QRPRO','BULKPRO','CIPRO','PEPRO','BFPRO','SWPRO','ALLPRO']
-          for p in prefixes:
-              k = f.generate_key(p)
-              out = subprocess.check_output(['node','-e',f'const L=require(\"./web/assets/license.js\"); if(!L.verifyKey(\"{k}\")) process.exit(1); console.log(\"OK\", \"{k}\");'], text=True).strip()
+          python -c "import json, secrets, subprocess, sys; sys.path.insert(0,'scripts'); import fulfill_order as f
+          ephemeral_d = f'{secrets.randbelow(f.N - 1) + 1:064x}'
+          jwk = json.dumps(f.derive_public_jwk(ephemeral_d))
+          for p in ['VBPRO','QRPRO','BULKPRO','CIPRO','PEPRO','BFPRO','SWPRO','ALLPRO']:
+              k = f.generate_key(p, d_hex=ephemeral_d)
+              tampered = k[:-2] + ('AA' if not k.endswith('AA') else 'BB')
+              js = 'const L=require(\"./web/assets/license.js\"); const jwk=JSON.parse(process.argv[1]); (async()=>{const ok=await L.verifyKey(process.argv[2], jwk); const bad=await L.verifyKey(process.argv[3], jwk); const prodCheck=await L.verifyKey(\"PD2.ALLPRO.12345678.AAAA\"); if(!ok || bad || prodCheck) process.exit(1); console.log(\"ECDSA_OK\", process.argv[2].slice(0,22));})();'
+              out = subprocess.check_output(['node','-e',js,jwk,k,tampered], text=True).strip()
               print(out)"
       - name: Verify Offline QR & EMVCo VietQR Browser Modules
         run: |

@@ -386,21 +386,21 @@
     function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
     document.getElementById('proBtn').addEventListener('click', openProModal);
 
-    document.getElementById('activateKeyBtn').addEventListener('click', () => {
-      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+    document.getElementById('activateKeyBtn').addEventListener('click', async () => {
+      const key = document.getElementById('licenseInput').value.trim();
       const msg = document.getElementById('keyMsg');
-      if (verifyKey(key)) {
-        localStorage.setItem('vietbill_pro_key', key);
+      if (await PayDeskLicense.activateKey(key)) {
         isPro = true;
         applyProState();
         msg.style.color = '#047857';
         msg.textContent = 'Kích hoạt PRO thành công! Đã mở khóa tất cả mẫu cao cấp & upload logo.';
       } else {
         msg.style.color = '#b91c1c';
-        msg.textContent = 'Key không hợp lệ. Định dạng đúng: QRPRO-XXXX-XXXX-XXXX hoặc ALLPRO-XXXX-XXXX-XXXX.';
+        msg.textContent = 'Key không hợp lệ. Vui lòng dán chính xác chuỗi key PD2 đã được cấp.';
       }
     });
 
+    PayDeskLicense.onReady((ok) => { isPro = ok; applyProState(); });
     applyProState();
     render();
   </script>

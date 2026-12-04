@@ -577,21 +577,21 @@ Follow for more daily creator tools and sound packs!</textarea>
     function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
     document.getElementById('proBtn').addEventListener('click', openProModal);
 
-    document.getElementById('activateKeyBtn').addEventListener('click', () => {
-      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+    document.getElementById('activateKeyBtn').addEventListener('click', async () => {
+      const key = document.getElementById('licenseInput').value.trim();
       const msg = document.getElementById('keyMsg');
-      if (verifyKey(key)) {
-        localStorage.setItem('vietbill_pro_key', key);
+      if (await PayDeskLicense.activateKey(key)) {
         isPro = true;
         applyProState();
         msg.style.color = '#047857';
         msg.textContent = 'PRO Activated! Watermark removed & custom background + Pro themes unlocked.';
       } else {
         msg.style.color = '#b91c1c';
-        msg.textContent = 'Invalid License Key. Expected format: SWPRO-XXXX-XXXX-XXXX.';
+        msg.textContent = 'Invalid License Key. Expected ECDSA-signed PD2.<PREFIX>.<ID>.<SIG> key.';
       }
     });
 
+    PayDeskLicense.onReady((ok) => { isPro = ok; applyProState(); });
     applyProState();
     updateCanvasSize();
     requestAnimationFrame(animate);

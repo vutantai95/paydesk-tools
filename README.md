@@ -1,34 +1,35 @@
-# PayDesk Studio — Free Client-Side Payment, VietQR, E-Commerce & Web3 Invoicing Tools
+# PayDesk Studio — Offline Payment, E-Commerce & Web3 Utility Suite
 
-A suite of fast, privacy-first web utilities that run **100% locally in your browser** with built-in **offline SVG QR code generation** (zero external QR API calls, no signup required).
+A focused suite of fast, privacy-first browser tools running **100% locally** with zero external QR APIs, zero signups, and asymmetric **ECDSA P-256 (Web Crypto API)** offline Pro license verification.
 
-## Included Tools
+## Core Commercial Suite
 
-| Tool | Best For | Highlights |
+### Spearhead #1 — Vietnam VietQR, Shop & Freelancer Tools (Pro: 49,000 VND / $2 USDT)
+| Tool | Path | Core Value |
 | :--- | :--- | :--- |
-| **VietBulk QR** (`web/tools/vietbulk/`) | Landlords, Tutors, Clubs (VN) | Paste directly from Excel/Google Sheets to batch-generate dynamic VietQR payment slips + 1-click Zalo message copy |
-| **CryptoInvoice & PayLink** (`web/tools/crypto-invoice/`) | Global Freelancers & Web3 Contractors | Printable PDF invoices + read-only `#pay=` PayLinks for 10 networks (USDT, USDC, BNB, ETH, SOL, BTC) |
-| **PolyEdge Calc** (`web/tools/polyedge/`) | Prediction Market & Polymarket Traders | Expected Value (EV), Quarter-Kelly sizing, annualized yield, multi-outcome Dutch-book arbitrage & Trade Journal |
-| **VietBill Pro** (`web/tools/vietbill/`) | Freelancers & Online Shops (VN) | Professional Vietnamese invoice & quote builder with dynamic EMVCo VietQR for 14+ banks |
-| **VietQR Standee Studio** (`web/tools/vietqr-standee/`) | Cafés, Retail Counters & Spas (VN) | Printable A5/A4 tabletop payment QR standee designer with shop Wi-Fi credentials & 6 themes |
-| **EcomProfit VN 2026** (`web/tools/ecom-profit/`) | Shopee & TikTok Shop Sellers (VN) | Real net profit, platform fee, Affiliate, return rate, tax & break-even ROAS calculator with shareable links |
-| **VietContract** (`web/tools/vietcontract/`) | Vietnamese Freelancers & Studios | Vietnamese service contract generator with automatic deposit/milestone breakdown & Word/PDF export |
-| **NEON PULSE** (`web/tools/neon-pulse/`) | Casual Arcade & Mobile Players | 60 FPS one-tap orbital reflex game with Daily Challenge seeds, Web Audio synth & friend challenge links |
-| **BeatForge Studio** (`web/tools/beatforge/`) | Video Creators & Indie Game Devs | Procedural Lo-fi, Synthwave, Cyberpunk & Arcade beat sequencer with offline 16-bit Stereo `.WAV` export |
-| **ShortsWave Studio** (`web/tools/shortswave/`) | TikTok, Shorts & Podcast Creators | Turn `.WAV`/`.MP3` beats or clips into 9:16/1:1/16:9 waveform visualizer `.WEBM` videos with timed hook captions offline |
-| **OPC Calc VN 2026** (`web/tools/opc-calc/`) | Solo Founders & One-Person Companies (VN) | Compare One-Person Company (OPC) lean automation P&L & break-even vs traditional staff/office overhead |
-| **DeskDeck** (`web/tools/deskdeck/`) | Traders, Creators & Second-Screen Users | Fullscreen dark browser desk panel with live clock, Pomodoro focus timer, live BTC/ETH/BNB/SOL/Gold ticker, scratchpad & offline QR pad |
-| **Custom Services & White-Label** (`web/services/`) | Shops, Businesses & Agencies | Productized automation scripts ($15), White-Label source packs ($20), and custom web micro-tools ($40) |
-| **Curated Stack & Resources** (`web/resources/`) | Shop Owners, Freelancers & Devs | Cost-optimized infrastructure directory (VPS, domains, VietQR, Web3 & Ecom tools) |
+| **VietBulk QR** | `web/tools/vietbulk/` | Paste from Excel/Google Sheets to batch-generate dynamic EMVCo VietQR payment slips + 1-click Zalo copy |
+| **VietBill Pro** | `web/tools/vietbill/` | Vietnamese invoice & quote builder with dynamic VietQR for 14+ banks & A4 PDF export |
+| **VietQR Standee Studio** | `web/tools/vietqr-standee/` | Printable A5/A4 tabletop payment QR standee with shop Wi-Fi credentials & 6 themes |
+| **EcomProfit VN 2026** | `web/tools/ecom-profit/` | Shopee & TikTok Shop real net profit, platform fees, Affiliate, return rate & break-even ROAS calculator |
+| **PixelSquish** | `web/tools/pixelsquish/` | Offline batch image compressor, WebP converter, Shopee 1000×1000 / TikTok 9:16 resizer & watermarker |
+| **OPC Calc VN 2026** | `web/tools/opc-calc/` | One-Person Company (OPC) P&L & break-even calculator vs traditional staff/office overhead |
+| **VietContract** | `web/tools/vietcontract/` | Vietnamese freelance service agreement builder with deposit/milestone breakdown & Word/PDF export |
 
-## Offline Core Architecture
-- `web/assets/qr.js`: Pure JavaScript ISO/IEC 18004 QR Code SVG encoder (Versions 1–10, Byte Mode, GF(256) Reed-Solomon).
-- `web/assets/vietqr-emv-browser.js`: Zero-dependency EMVCo / Napas 247 VietQR payload builder & CRC16-CCITT verifier.
+### Spearhead #2 — Global Web3 & Prediction Market Tools (Pro: $3 USDT Auto-Fulfill on BSC)
+| Tool | Path | Core Value |
+| :--- | :--- | :--- |
+| **PolyEdge Calc** | `web/tools/polyedge/` | Binary EV, Quarter-Kelly sizing, Dutch-book arbitrage & **Polymarket vs Kalshi** Cross-Venue Hedge calculator |
+| **CryptoInvoice & PayLink** | `web/tools/crypto-invoice/` | 10-network USDT/USDC/BNB/ETH/SOL/BTC invoice & read-only `#pay=` PayLink generator with offline SVG QR |
 
-## Pro License & Support
-Core features are free forever. One-time Pro licenses (49,000 VND / $2–$3 USDT lifetime) unlock unlimited batch generation, custom brand logos, unbranded PDFs, and CSV accounting exports.
-- Support Email: `vutantai95@gmail.com`
-- Crypto Orders (USDT/BNB BEP20): Automated on-chain verification via GitHub Issues (`order` label).
+### Services, Resources & PayDesk Labs
+- **Productized Services (`web/services/`):** Custom automation scripts ($15), White-Label source packs ($20), custom micro-tools ($40).
+- **Curated Stack (`web/resources/`):** Cost-optimized VPS, domain, e-commerce, and Web3 resource directory.
+- **PayDesk Labs (`web/tools/deskdeck/`, `beatforge/`, `shortswave/`, `neon-pulse/`):** Experimental creator & desk utilities kept separate from the core commercial storefront.
+
+## Offline Security & Core Architecture
+- `web/assets/license.js`: Asymmetric **ECDSA P-256 (SHA-256)** verifier via Web Crypto API — embeds **only the Public Key JWK**; private signing key lives exclusively in isolated GitHub Actions Secrets (`PAYDESK_ECDSA_PRIV_HEX`).
+- `scripts/fulfill_order.py`: Automated on-chain BSC (BEP20) payment verifier with closed-issue TxHash replay-attack protection.
+- `web/assets/qr.js` & `web/assets/vietqr-emv-browser.js`: Zero-dependency ISO/IEC 18004 SVG QR encoder and EMVCo / Napas 247 CRC16-CCITT payload builder.
 
 ## License
 MIT License — Copyright (c) 2026 PayDesk Studio.

@@ -1,10 +1,15 @@
-"""Automated on-chain BSC (BEP20) payment verifier & License Key issuer for PayDesk Studio.
+"""Automated on-chain BSC (BEP20) payment verifier & ECDSA P-256 License Key issuer for PayDesk Studio.
 
-Includes strict TxHash replay-attack protection by scanning closed `order` issues before
-issuing any new Pro License Key.
+Security guarantees:
+- Signs Pro keys with asymmetric NIST P-256 ECDSA (SHA-256, IEEE P1363 64-byte signature) using
+  `PAYDESK_ECDSA_PRIV_HEX` stored strictly inside GitHub Actions Secrets.
+- Public browser JS (`web/assets/license.js`) embeds only the Public Key JWK — keys cannot be forged via DevTools.
+- Scans closed `order` issues before issuing any key to block TxHash replay attacks.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import os
 import re
@@ -23,32 +28,89 @@ BSC_RPCS = [
 ]
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-SALT = "PAYDESK2026SALT"
 TX_RE = re.compile(r"0x[a-fA-F0-9]{64}")
 
-
-def compute_check(body: str) -> str:
-    h1 = 2166136261
-    h2 = 0x9E3779B9
-    for i, ch in enumerate(body + SALT):
-        code = ord(ch)
-        h1 ^= code
-        h1 = (h1 * 16777619) & 0xFFFFFFFF
-        h2 = ((h2 << 5) ^ (h2 >> 3) ^ (code * (i + 17))) & 0xFFFFFFFF
-    mixed = (h1 ^ h2) & 0xFFFFFFFF
-    out = []
-    for _ in range(4):
-        out.append(ALPHABET[mixed % len(ALPHABET)])
-        mixed //= len(ALPHABET)
-        mixed ^= 0x5A3C
-    return "".join(out)
+# NIST P-256 curve parameters
+P = 0xFFFFFFFF00000001000000000000000000000000FFFFFFFFFFFFFFFFFFFFFFFF
+A = P - 3
+N = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551
+G = (
+    0x6B17D1F2E12C4247F8BCE6E563A440F277037D812DEB33A0F4A13945D898C296,
+    0x4FE342E2FE1A7F9B8EE7EB4A7C0F9E162BCE33576B315ECECBB6406837BF51F5,
+)
 
 
-def generate_key(prefix: str) -> str:
-    p1 = "".join(secrets.choice(ALPHABET) for _ in range(4))
-    p2 = "".join(secrets.choice(ALPHABET) for _ in range(4))
-    body = f"{prefix}-{p1}-{p2}"
-    return f"{body}-{compute_check(body)}"
+def _point_add(p1: tuple[int, int] | None, p2: tuple[int, int] | None) -> tuple[int, int] | None:
+    if p1 is None:
+        return p2
+    if p2 is None:
+        return p1
+    x1, y1 = p1
+    x2, y2 = p2
+    if x1 == x2 and (y1 + y2) % P == 0:
+        return None
+    if p1 == p2:
+        lam = ((3 * x1 * x1 + A) * pow(2 * y1, -1, P)) % P
+    else:
+        lam = ((y2 - y1) * pow(x2 - x1, -1, P)) % P
+    x3 = (lam * lam - x1 - x2) % P
+    y3 = (lam * (x1 - x3) - y1) % P
+    return (x3, y3)
+
+
+def _scalar_mul(k: int, point: tuple[int, int]) -> tuple[int, int] | None:
+    result = None
+    addend: tuple[int, int] | None = point
+    k = k % N
+    while k:
+        if k & 1:
+            result = _point_add(result, addend)
+        addend = _point_add(addend, addend)
+        k >>= 1
+    return result
+
+
+def _b64url(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def derive_public_jwk(d_hex: str) -> dict:
+    pub = _scalar_mul(int(d_hex, 16), G)
+    assert pub is not None
+    return {
+        "kty": "EC",
+        "crv": "P-256",
+        "x": _b64url(pub[0].to_bytes(32, "big")),
+        "y": _b64url(pub[1].to_bytes(32, "big")),
+        "ext": True,
+    }
+
+
+def sign_p256_p1363(message: bytes, d_hex: str) -> bytes:
+    d = int(d_hex, 16)
+    z = int.from_bytes(hashlib.sha256(message).digest(), "big")
+    while True:
+        k = secrets.randbelow(N - 1) + 1
+        pt = _scalar_mul(k, G)
+        if pt is None:
+            continue
+        r = pt[0] % N
+        if r == 0:
+            continue
+        s = (pow(k, -1, N) * (z + r * d)) % N
+        if s == 0:
+            continue
+        return r.to_bytes(32, "big") + s.to_bytes(32, "big")
+
+
+def generate_key(prefix: str, d_hex: str | None = None) -> str:
+    priv = (d_hex or os.environ.get("PAYDESK_ECDSA_PRIV_HEX", "")).strip()
+    if not priv:
+        raise RuntimeError("Missing PAYDESK_ECDSA_PRIV_HEX secret for ECDSA P-256 key signing.")
+    token_id = "".join(secrets.choice(ALPHABET) for _ in range(8))
+    body = f"PD2.{prefix.strip().upper()}.{token_id}"
+    sig = sign_p256_p1363(body.encode("ascii"), priv)
+    return f"{body}.{_b64url(sig)}"
 
 
 def rpc_call(method: str, params: list) -> dict:
@@ -58,7 +120,7 @@ def rpc_call(method: str, params: list) -> dict:
             req = urllib.request.Request(
                 url,
                 data=payload,
-                headers={"Content-Type": "application/json", "User-Agent": "PayDeskVerifier/1.1"},
+                headers={"Content-Type": "application/json", "User-Agent": "PayDeskVerifier/2.0"},
             )
             with urllib.request.urlopen(req, timeout=12) as resp:
                 return json.loads(resp.read().decode())
@@ -183,7 +245,7 @@ def main() -> None:
         msg = (
             f"Thank you @{author} for supporting **PayDesk Studio**!\n\n"
             f"Your transaction `{tx_hash}` (+{chk['amount']} {chk['token']}) has been verified on BNB Smart Chain.\n\n"
-            f"**Your Lifetime Pro License Key:** `{key}`\n\n"
+            f"**Your Lifetime Pro License Key (ECDSA P-256 Signed):**\n```\n{key}\n```\n\n"
             f"Paste this key into the **Unlock / Upgrade PRO** dialog on any PayDesk Studio tool to activate permanently."
         )
         subprocess.run(["gh", "issue", "comment", str(num), "--repo", REPO, "--body", msg], check=False)

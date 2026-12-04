@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PayDesk Studio — Bộ Công Cụ Hóa Đơn VietQR, Tính Lãi Sàn TMĐT &amp; Crypto Invoice Miễn Phí</title>
-  <meta name="description" content="Bộ 6 công cụ web chạy 100% trên trình duyệt, bảo mật dữ liệu tuyệt đối: tạo phiếu thu VietQR hàng loạt từ Excel, hóa đơn VietQR động, bảng QR quầy thu ngân A5, tính lãi Shopee/TikTok 2026, hợp đồng Freelancer và CryptoInvoice quốc tế." />
-  <meta property="og:title" content="PayDesk Studio — Công Cụ Thanh Toán, Hóa Đơn &amp; Kinh Doanh Miễn Phí" />
-  <meta property="og:description" content="Không cần đăng ký, tạo mã QR 100% offline trên trình duyệt. Dùng ngay cho Chủ trọ, Chủ shop, Quán cà phê và Freelancer." />
+  <title>PayDesk Studio — Công Cụ Thanh Toán VietQR, Chủ Shop TMĐT &amp; Web3/Polymarket 100% Offline</title>
+  <meta name="description" content="Hai bộ công cụ thực chiến chạy 100% offline trên trình duyệt, không cần đăng ký: (1) Bộ VietQR &amp; Chủ Shop VN (VietBulk QR từ Excel, VietBill Pro, EcomProfit Shopee/TikTok, PixelSquish, OPC Calc) và (2) Bộ Global Web3 &amp; Polymarket (PolyEdge Calc, CryptoInvoice PayLink)." />
+  <meta property="og:title" content="PayDesk Studio — Bộ Công Cụ Thanh Toán VietQR, Chủ Shop &amp; Web3/Polymarket" />
+  <meta property="og:description" content="Tạo phiếu thu VietQR hàng loạt từ Excel, tính lãi Shopee/TikTok 2026, xuất hóa đơn Crypto &amp; tính EV/Kelly Polymarket — 100% offline, bảo mật tuyệt đối." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "PayDesk Studio",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser (Windows, macOS, Linux, iOS, Android)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "VND" },
+    "description": "Focused browser suite for Vietnamese offline EMVCo VietQR batch billing, Shopee/TikTok profit calculation, image optimization, and global Web3 CryptoInvoice + Polymarket EV/Kelly analytics."
+  }
+  </script>
   <style>
     :root {
       --bg: #0b1120; --panel: #131c31; --panel-2: #1a2642; --border: rgba(148, 163, 184, 0.18);
@@ -33,7 +44,7 @@
     }
     .brand h1 { font-size: 1.25rem; font-weight: 850; letter-spacing: -0.02em; }
     .badge {
-      font-size: 0.73rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
       background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
     }
     .hero { padding: 38px 0 26px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: center; }
@@ -55,25 +66,27 @@
       background: rgba(19, 28, 49, 0.9); border: 1px solid var(--border);
       border-radius: 16px; padding: 20px; backdrop-filter: blur(8px);
     }
-    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 0 30px; }
-    @media (max-width: 780px) { .highlights { grid-template-columns: 1fr; } }
-    .hl-title { font-weight: 800; font-size: 0.96rem; margin-bottom: 4px; color: #f8fafc; }
-    .hl-desc { font-size: 0.85rem; color: var(--muted); }
-    .section-title { font-size: 1.25rem; font-weight: 800; margin: 28px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .spearhead-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin: 18px 0 30px; }
+    @media (max-width: 820px) { .spearhead-grid { grid-template-columns: 1fr; } }
+    .section-title { font-size: 1.22rem; font-weight: 800; margin: 28px 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
     @media (max-width: 820px) { .products-grid { grid-template-columns: 1fr; } }
     .product-card { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-    .product-card h3 { font-size: 1.12rem; font-weight: 800; margin-bottom: 6px; }
+    .product-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
     .product-card p { color: var(--muted); font-size: 0.9rem; }
     .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .tag { font-size: 0.74rem; padding: 3px 8px; border-radius: 8px; background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.25); }
-    .guides-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .guides-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
     @media (max-width: 820px) { .guides-grid { grid-template-columns: 1fr; } }
     .guide-item { display: block; padding: 14px; background: #0f172a; border-radius: 12px; border: 1px solid var(--border); font-size: 0.86rem; transition: border-color .15s; }
     .guide-item:hover { border-color: var(--accent-2); }
     .guide-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.74rem; margin-bottom: 6px; }
     .two-col { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-top: 22px; }
     @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 0 30px; }
+    @media (max-width: 780px) { .highlights { grid-template-columns: 1fr; } }
+    .hl-title { font-weight: 800; font-size: 0.96rem; margin-bottom: 4px; color: #f8fafc; }
+    .hl-desc { font-size: 0.85rem; color: var(--muted); }
     .feature-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
     .feature-list li { padding: 10px 12px; background: #0f172a; border-radius: 10px; border: 1px solid var(--border); font-size: 0.88rem; }
     .qr-box { text-align: center; background: #ffffff; color: #0f172a; border-radius: 14px; padding: 14px; margin-top: 12px; }
@@ -89,6 +102,24 @@
       margin-top: 12px; padding: 12px; border-radius: 10px; background: #0f172a;
       border: 1px solid rgba(245, 158, 11, 0.35); font-size: 0.82rem;
     }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .search-box {
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: #0f172a; color: var(--text); font-size: 0.84rem; min-width: 220px; flex: 0 1 280px;
+    }
+    .search-box:focus { outline: 2px solid rgba(16, 185, 129, 0.35); border-color: var(--accent); }
+    .hidden-card { display: none !important; }
+    details.labs-box {
+      margin-top: 26px; background: rgba(15, 23, 42, 0.72); border: 1px dashed var(--border);
+      border-radius: 16px; padding: 18px;
+    }
+    details.labs-box summary {
+      cursor: pointer; font-weight: 800; font-size: 1rem; color: #cbd5e1;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .labs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 16px; }
+    @media (max-width: 820px) { .labs-grid { grid-template-columns: 1fr; } }
     footer { margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.84rem; text-align: center; }
   </style>
 </head>
@@ -99,76 +130,169 @@
         <div class="logo-mark">PD</div>
         <div>
           <h1>PayDesk Studio</h1>
-          <div style="font-size:0.8rem;color:var(--muted)">Bộ công cụ hóa đơn, VietQR, thương mại điện tử &amp; thanh toán Web3</div>
+          <div style="font-size:0.8rem;color:var(--muted)">Bộ công cụ Thanh toán VietQR, Chủ Shop TMĐT &amp; Web3/Polymarket — 100% Offline</div>
         </div>
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <a class="btn btn-secondary" href="#tools">12 Công cụ</a>
+        <a class="btn btn-secondary" href="#spearheads">2 Mũi Nhọn</a>
         <a class="btn btn-secondary" href="./services/index.html">Dịch vụ riêng</a>
         <a class="btn btn-secondary" href="./resources/index.html">Tài nguyên</a>
         <a class="btn btn-secondary" href="#guides">Hướng dẫn</a>
-        <a class="btn btn-primary" href="#pro">Nâng cấp PRO</a>
+        <a class="btn btn-primary" href="#pro" id="navProBtn">Nâng cấp PRO</a>
       </div>
     </header>
 
     <section class="hero">
       <div>
-        <h2>Công cụ thanh toán &amp; hóa đơn gọn nhẹ.<br /><span>Chạy tức thì ngay trên trình duyệt.</span></h2>
+        <h2>Công cụ thanh toán &amp; kinh doanh gọn nhẹ.<br /><span>Chạy tức thì 100% offline trên trình duyệt.</span></h2>
         <p>
-          Không cần đăng ký tài khoản, không lưu dữ liệu khách hàng lên máy chủ. Toàn bộ mã VietQR và Crypto QR
-          được tạo <strong>100% offline chuẩn SVG</strong> sắc nét, sẵn sàng cho Chủ nhà trọ, Chủ shop, Quán cà phê và Freelancer.
+          Không cần đăng ký tài khoản, không gửi dữ liệu nhạy cảm lên máy chủ. Toàn bộ mã <strong>VietQR EMVCo</strong> và <strong>Crypto QR SVG</strong> được mã hóa cục bộ, bảo mật bằng chữ ký số <strong>ECDSA P-256</strong> cho bản quyền PRO trọn đời.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="./tools/vietbulk/index.html">VietBulk QR (Excel)</a>
-          <a class="btn btn-primary" href="./tools/crypto-invoice/index.html">CryptoInvoice</a>
-          <a class="btn btn-primary" href="./tools/polyedge/index.html">PolyEdge Calc</a>
-          <a class="btn btn-secondary" href="./tools/vietbill/index.html">VietBill Pro</a>
-          <a class="btn btn-secondary" href="./tools/vietqr-standee/index.html">Bảng QR Quầy</a>
-          <a class="btn btn-secondary" href="./tools/ecom-profit/index.html">EcomProfit VN</a>
-          <a class="btn btn-secondary" href="./tools/vietcontract/index.html">VietContract</a>
+          <a class="btn btn-primary" href="./tools/vietbulk/index.html">Mở VietBulk QR (Từ Excel)</a>
+          <a class="btn btn-primary" href="./tools/polyedge/index.html">Open PolyEdge Calc</a>
+          <a class="btn btn-secondary" href="./tools/crypto-invoice/index.html">CryptoInvoice</a>
+          <a class="btn btn-secondary" href="./services/index.html">Đặt làm Tool riêng (299k)</a>
         </div>
       </div>
       <div class="card">
-        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);font-weight:800">1 License Key — Mở khóa toàn bộ hệ sinh thái</div>
+        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);font-weight:800">1 License Key Ký Số ECDSA — Dùng Trọn Đời</div>
         <div style="font-size:1.75rem;font-weight:900;margin:6px 0">49.000đ <span style="font-size:0.95rem;color:var(--muted);font-weight:600">/ trọn đời (hoặc $2–$3 USDT)</span></div>
         <p style="font-size:0.88rem;color:var(--muted);margin-bottom:14px">
-          Dùng miễn phí vĩnh viễn các tính năng lõi. Mua bản quyền 1 lần duy nhất để xóa chữ ký chân trang, gắn logo thương hiệu riêng, tạo phiếu hàng loạt không giới hạn và xuất CSV kế toán.
+          Dùng miễn phí vĩnh viễn các tính năng lõi. Mua 1 lần duy nhất mở khóa không giới hạn phiếu thu Excel, gắn Logo riêng, xóa watermark và xuất CSV kế toán trên toàn hệ sinh thái.
         </p>
         <a class="btn btn-primary" href="#pro" style="width:100%">Xem gói PRO &amp; Kích hoạt ngay</a>
       </div>
     </section>
 
-    <section class="highlights">
-      <div class="card">
-        <div class="hl-title">100% Riêng tư &amp; Chạy Offline</div>
-        <div class="hl-desc">Dữ liệu danh sách phòng trọ, học phí, giá vốn sản phẩm và ví tiền chỉ xử lý cục bộ trên trình duyệt của bạn.</div>
+    <!-- 2 CORE COMMERCIAL SPEARHEADS -->
+    <div class="section-title" id="spearheads">
+      <span>2 Mũi Nhọn Thương Mại Cốt Lõi</span>
+      <span style="font-size:0.82rem;color:var(--muted)">Tập trung giải quyết đúng nỗi đau thu tiền &amp; tính lợi nhuận</span>
+    </div>
+    <section class="spearhead-grid">
+      <div class="card" style="border-color:rgba(16,185,129,0.55)">
+        <span class="badge">MŨI NHỌN #1 • THỊ TRƯỜNG VIỆT NAM (PRO 49K)</span>
+        <h3 style="font-size:1.22rem;margin:10px 0 6px">VietBulk QR — Phiếu Thu Hàng Loạt Từ Excel</h3>
+        <p style="color:var(--muted);font-size:0.92rem;margin-bottom:14px">
+          Dành cho <strong>Chủ nhà trọ, Trung tâm gia sư &amp; Chủ shop</strong>: copy-paste bảng Excel/Sheets -> sinh ngay hàng loạt phiếu thu gắn mã <strong>VietQR động điền sẵn đúng số tiền &amp; mã phòng</strong> + nút 1-click Copy gửi Zalo.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="./tools/vietbulk/index.html">Mở VietBulk QR →</a>
+          <a class="btn btn-secondary" href="./tools/ecom-profit/index.html">Tính lãi Shopee/TikTok</a>
+        </div>
       </div>
-      <div class="card">
-        <div class="hl-title">Chuẩn EMVCo / Napas 247 &amp; Web3</div>
-        <div class="hl-desc">Hỗ trợ đầy đủ ngân hàng Việt Nam (VietQR động điền sẵn tiền) và 10 mạng thanh toán Crypto phổ biến nhất.</div>
-      </div>
-      <div class="card">
-        <div class="hl-title">Không Thuê Bao Hàng Tháng</div>
-        <div class="hl-desc">Trả phí 1 lần dùng mãi mãi qua chuyển khoản VietQR hoặc thanh toán tự động USDT/BNB (BEP20).</div>
+
+      <div class="card" style="border-color:rgba(56,189,248,0.55)">
+        <span class="badge" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border-color:rgba(56,189,248,0.45)">MŨI NHỌN #2 • GLOBAL WEB3 &amp; TRADERS (PRO $3 USDT)</span>
+        <h3 style="font-size:1.22rem;margin:10px 0 6px">PolyEdge Calc &amp; CryptoInvoice PayLink</h3>
+        <p style="color:var(--muted);font-size:0.92rem;margin-bottom:14px">
+          Built for <strong>Polymarket / Kalshi traders &amp; Web3 freelancers</strong>: binary EV &amp; Quarter-Kelly sizing, Cross-Venue Hedge calculator, plus zero-fee 10-network USDT/USDC/ETH/SOL/BTC invoicing with offline SVG QR.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="./tools/polyedge/index.html">Open PolyEdge Calc →</a>
+          <a class="btn btn-secondary" href="./tools/crypto-invoice/index.html">Open CryptoInvoice</a>
+        </div>
       </div>
     </section>
 
+    <!-- CORE BUSINESS SUITE (9 FOCUSED TOOLS) -->
     <div class="section-title" id="tools">
-      <span>Bộ 12 công cụ &amp; tiện ích đang hoạt động</span>
-      <span style="font-size:0.82rem;color:var(--muted)">Không cần cài đặt • Mở là dùng ngay</span>
+      <span>Bộ 9 Công Cụ Kinh Doanh &amp; Thanh Toán Cốt Lõi</span>
+      <span style="font-size:0.82rem;color:var(--muted)" id="toolCountHint">Hiển thị 9/9 công cụ cốt lõi • Không cần cài đặt</span>
     </div>
-    <section class="products-grid">
-      <div class="card product-card" style="border-color:rgba(16,185,129,0.5)">
+    <div class="filter-bar">
+      <div class="filter-pills" id="toolFilterPills">
+        <button class="pill active" data-cat="all">Tất cả (9)</button>
+        <button class="pill" data-cat="vietqr">VietQR &amp; Thu tiền (3)</button>
+        <button class="pill" data-cat="business">Chủ Shop &amp; OPC (4)</button>
+        <button class="pill" data-cat="crypto">Global Web3 &amp; Polymarket (2)</button>
+      </div>
+      <input class="search-box" id="toolSearchInput" type="search" placeholder="Tìm nhanh (VD: Excel, Shopee, Ảnh, Kelly, Crypto...)" aria-label="Tìm công cụ" />
+    </div>
+
+    <section class="products-grid" id="toolsGrid">
+      <div class="card product-card" data-cat="vietqr" style="border-color:rgba(16,185,129,0.45)">
         <div>
-          <span class="badge">PHỔ BIẾN NHẤT • CHỦ TRỌ &amp; GIA SƯ</span>
+          <span class="badge">VIETQR #1 • CHỦ TRỌ &amp; GIA SƯ</span>
           <h3 style="margin-top:10px">VietBulk QR — Phiếu Thu Hàng Loạt Từ Excel</h3>
-          <p>Copy-paste danh sách từ Excel/Google Sheets để tự động tạo hàng loạt phiếu thu tiền trọ, học phí, hội phí gắn <strong>mã VietQR động riêng từng người</strong> + nút copy tin nhắn Zalo 1-click.</p>
-          <div class="tag-row"><span class="tag">Excel / Sheets</span><span class="tag">In A4 cắt phiếu</span><span class="tag">Pro: 49k trọn đời</span></div>
+          <p>Dán danh sách từ Excel/Sheets để xuất hàng loạt phiếu thu tiền trọ, học phí gắn <strong>VietQR động riêng từng người</strong> + copy tin nhắn Zalo 1-click &amp; in A4 cắt phiếu.</p>
+          <div class="tag-row"><span class="tag">Excel / Sheets</span><span class="tag">Pro: 49k trọn đời</span></div>
         </div>
         <a class="btn btn-primary" href="./tools/vietbulk/index.html">Mở VietBulk QR →</a>
       </div>
 
-      <div class="card product-card" style="border-color:rgba(56,189,248,0.5)">
+      <div class="card product-card" data-cat="vietqr">
+        <div>
+          <span class="badge">VIETQR #2 • FREELANCER &amp; BÁN HÀNG ZALO</span>
+          <h3 style="margin-top:10px">VietBill Pro — Hóa Đơn &amp; Báo Giá gắn VietQR Động</h3>
+          <p>Tạo hóa đơn, báo giá chuyên nghiệp tự động gắn mã <strong>VietQR điền sẵn đúng số tiền &amp; mã đơn</strong> cho 14+ ngân hàng VN. Xuất PDF A4 gửi khách trong 10 giây.</p>
+          <div class="tag-row"><span class="tag">VietQR Napas 247</span><span class="tag">Gắn Logo riêng</span><span class="tag">Pro: 49k</span></div>
+        </div>
+        <a class="btn btn-secondary" href="./tools/vietbill/index.html">Mở VietBill Pro →</a>
+      </div>
+
+      <div class="card product-card" data-cat="vietqr">
+        <div>
+          <span class="badge" style="background:rgba(245,158,11,0.14);color:#fcd34d;border-color:rgba(245,158,11,0.35)">VIETQR #3 • QUÁN CÀ PHÊ &amp; CỬA HÀNG</span>
+          <h3 style="margin-top:10px">VietQR Standee Studio — Bảng QR Quầy Thu Ngân A5</h3>
+          <p>Thiết kế &amp; in bảng QR chuyển khoản để bàn cho quán cà phê, trà sữa, tạp hóa, spa kèm <strong>tên + mật khẩu Wi-Fi quán</strong> và 6 bộ giao diện màu sắc.</p>
+          <div class="tag-row"><span class="tag">Chuẩn in A5/A4</span><span class="tag">Kèm Wi-Fi quán</span><span class="tag">Pro: 49k</span></div>
+        </div>
+        <a class="btn btn-secondary" href="./tools/vietqr-standee/index.html">Tạo Bảng QR ngay →</a>
+      </div>
+
+      <div class="card product-card" data-cat="business">
+        <div>
+          <span class="badge" style="background:rgba(56,189,248,0.14);color:#7dd3fc;border-color:rgba(56,189,248,0.35)">CHỦ SHOP SHOPEE &amp; TIKTOK</span>
+          <h3 style="margin-top:10px">EcomProfit VN 2026 — Tính Lãi Thực Sàn TMĐT</h3>
+          <p>Tính chuẩn phí cố định, phí thanh toán, Freeship/Voucher Xtra, Affiliate, tỷ lệ hoàn hàng, thuế TMĐT &amp; <strong>ROAS hòa vốn</strong>. Chia sẻ bảng tính qua Zalo trong 1 click.</p>
+          <div class="tag-row"><span class="tag">Shopee &amp; TikTok</span><span class="tag">Miễn phí 100%</span></div>
+        </div>
+        <a class="btn btn-secondary" href="./tools/ecom-profit/index.html">Tính lãi ngay →</a>
+      </div>
+
+      <div class="card product-card" data-cat="business">
+        <div>
+          <span class="badge" style="background:rgba(236,72,153,0.15);color:#f9a8d4;border-color:rgba(236,72,153,0.4)">ẢNH SẢN PHẨM SHOP • OFFLINE</span>
+          <h3 style="margin-top:10px">PixelSquish — Nén Ảnh WebP &amp; Đóng Dấu Shop Hàng Loạt</h3>
+          <p>Nén nhẹ 70–90% dung lượng, chuyển WebP/JPG/PNG, resize chuẩn <strong>Shopee 1000×1000 / TikTok 9:16</strong> và đóng dấu chống ăn cắp ảnh hàng loạt 100% trên trình duyệt.</p>
+          <div class="tag-row"><span class="tag">Shopee 1000×1000</span><span class="tag">Watermark hàng loạt</span><span class="tag">Pro: 49k</span></div>
+        </div>
+        <a class="btn btn-secondary" href="./tools/pixelsquish/index.html">Nén &amp; Đóng dấu ảnh →</a>
+      </div>
+
+      <div class="card product-card" data-cat="business">
+        <div>
+          <span class="badge">SOLO BUSINESS • CÔNG TY MỘT NGƯỜI</span>
+          <h3 style="margin-top:10px">OPC Calc VN 2026 — Tính Lãi Công Ty Một Người</h3>
+          <p>So sánh chi phí cố định, điểm hòa vốn &amp; số tiền tiết kiệm mỗi năm giữa mô hình <strong>Công ty một người (OPC)</strong> tinh gọn so với thuê nhân sự &amp; văn phòng truyền thống.</p>
+          <div class="tag-row"><span class="tag">4 Mẫu ngành VN</span><span class="tag">Copy bảng Zalo</span><span class="tag">Miễn phí 100%</span></div>
+        </div>
+        <a class="btn btn-secondary" href="./tools/opc-calc/index.html">Tính mô hình OPC →</a>
+      </div>
+
+      <div class="card product-card" data-cat="business">
+        <div>
+          <span class="badge" style="background:rgba(167,139,250,0.14);color:#c4b5fd;border-color:rgba(167,139,250,0.35)">SOẠN THẢO NHANH</span>
+          <h3 style="margin-top:10px">VietContract — Hợp Đồng Dịch Vụ Freelancer VN</h3>
+          <p>Điền nhanh thông tin Bên A/B, phạm vi công việc, tự tính số tiền đặt cọc &amp; tất toán theo đợt. Xuất PDF A4 hoặc copy thẳng sang Word / Google Docs.</p>
+          <div class="tag-row"><span class="tag">Form chuẩn VN</span><span class="tag">Miễn phí 100%</span></div>
+        </div>
+        <a class="btn btn-secondary" href="./tools/vietcontract/index.html">Soạn hợp đồng →</a>
+      </div>
+
+      <div class="card product-card" data-cat="crypto" style="border-color:rgba(245,158,11,0.45)">
+        <div>
+          <span class="badge" style="background:rgba(245,158,11,0.16);color:#fcd34d;border-color:rgba(245,158,11,0.45)">PREDICTION MARKETS • ENGLISH</span>
+          <h3 style="margin-top:10px">PolyEdge Calc — EV, Kelly &amp; Cross-Venue Hedge</h3>
+          <p>Calculate Expected Value (EV), Quarter-Kelly bet sizing, annualized near-certainty yield, multi-outcome Dutch-book &amp; <strong>Polymarket vs Kalshi</strong> cross-venue hedging.</p>
+          <div class="tag-row"><span class="tag">EV &amp; Kelly</span><span class="tag">Polymarket vs Kalshi</span><span class="tag">Pro: $3 USDT</span></div>
+        </div>
+        <a class="btn btn-primary" href="./tools/polyedge/index.html">Open PolyEdge Calc →</a>
+      </div>
+
+      <div class="card product-card" data-cat="crypto" style="border-color:rgba(56,189,248,0.45)">
         <div>
           <span class="badge" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border-color:rgba(56,189,248,0.45)">GLOBAL WEB3 • ENGLISH</span>
           <h3 style="margin-top:10px">CryptoInvoice &amp; PayLink — Global Crypto Billing</h3>
@@ -177,113 +301,55 @@
         </div>
         <a class="btn btn-primary" href="./tools/crypto-invoice/index.html">Open CryptoInvoice →</a>
       </div>
-
-      <div class="card product-card" style="border-color:rgba(245,158,11,0.5)">
-        <div>
-          <span class="badge" style="background:rgba(245,158,11,0.16);color:#fcd34d;border-color:rgba(245,158,11,0.45)">PREDICTION MARKETS • ENGLISH</span>
-          <h3 style="margin-top:10px">PolyEdge Calc — EV, Kelly Sizing &amp; Arbitrage</h3>
-          <p>Calculate Expected Value (EV), Quarter-Kelly bet sizing, annualized near-certainty yield &amp; multi-outcome Dutch-book arbitrage spreads for <strong>Polymarket</strong> and binary event markets.</p>
-          <div class="tag-row"><span class="tag">EV &amp; Kelly</span><span class="tag">Dutch-Book Arb</span><span class="tag">Pro: $3 USDT</span></div>
-        </div>
-        <a class="btn btn-primary" href="./tools/polyedge/index.html">Open PolyEdge Calc →</a>
-      </div>
-
-      <div class="card product-card">
-        <div>
-          <span class="badge">FREELANCER &amp; BÁN HÀNG ZALO</span>
-          <h3 style="margin-top:10px">VietBill Pro — Hóa Đơn &amp; Báo Giá gắn VietQR Động</h3>
-          <p>Tạo tờ hóa đơn, báo giá, phiếu thu chuyên nghiệp tự động gắn mã <strong>VietQR điền sẵn đúng số tiền &amp; mã đơn</strong> cho 14+ ngân hàng VN. Xuất PDF A4 gửi khách trong 10 giây.</p>
-          <div class="tag-row"><span class="tag">VietQR Napas 247</span><span class="tag">Gắn Logo riêng</span><span class="tag">Pro: 49k trọn đời</span></div>
-        </div>
-        <a class="btn btn-secondary" href="./tools/vietbill/index.html">Mở VietBill Pro →</a>
-      </div>
-
-      <div class="card product-card">
-        <div>
-          <span class="badge" style="background:rgba(245,158,11,0.14);color:#fcd34d;border-color:rgba(245,158,11,0.35)">QUÁN CÀ PHÊ &amp; CỬA HÀNG</span>
-          <h3 style="margin-top:10px">VietQR Standee Studio — Bảng QR Quầy Thu Ngân A5</h3>
-          <p>Thiết kế &amp; in bảng QR chuyển khoản để bàn cho quán cà phê, trà sữa, tạp hóa, spa kèm <strong>tên + mật khẩu Wi-Fi quán</strong> và 6 bộ giao diện màu sắc chuyên nghiệp.</p>
-          <div class="tag-row"><span class="tag">Chuẩn in A5/A4</span><span class="tag">Kèm Wi-Fi quán</span><span class="tag">Pro: 49k trọn đời</span></div>
-        </div>
-        <a class="btn btn-secondary" href="./tools/vietqr-standee/index.html">Tạo Bảng QR ngay →</a>
-      </div>
-
-      <div class="card product-card">
-        <div>
-          <span class="badge" style="background:rgba(56,189,248,0.14);color:#7dd3fc;border-color:rgba(56,189,248,0.35)">CHỦ SHOP SHOPEE &amp; TIKTOK</span>
-          <h3 style="margin-top:10px">EcomProfit VN 2026 — Tính Lãi Thực Sàn TMĐT</h3>
-          <p>Tính chuẩn phí cố định, phí thanh toán, Freeship/Voucher Xtra, Affiliate, tỷ lệ hoàn hàng, thuế TMĐT &amp; <strong>ROAS hòa vốn</strong>. Chia sẻ bảng tính qua Zalo trong 1 click.</p>
-          <div class="tag-row"><span class="tag">Shopee &amp; TikTok</span><span class="tag">Link chia sẻ Zalo</span><span class="tag">Miễn phí 100%</span></div>
-        </div>
-        <a class="btn btn-secondary" href="./tools/ecom-profit/index.html">Tính lãi ngay →</a>
-      </div>
-
-      <div class="card product-card">
-        <div>
-          <span class="badge" style="background:rgba(167,139,250,0.14);color:#c4b5fd;border-color:rgba(167,139,250,0.35)">SOẠN THẢO NHANH</span>
-          <h3 style="margin-top:10px">VietContract — Hợp Đồng Dịch Vụ Freelancer VN</h3>
-          <p>Điền nhanh thông tin Bên A/B, phạm vi công việc, tự tính số tiền đặt cọc &amp; tất toán theo đợt. Xuất PDF A4 hoặc copy thẳng sang Word / Google Docs.</p>
-          <div class="tag-row"><span class="tag">Form chuẩn VN</span><span class="tag">Copy sang Word</span><span class="tag">Miễn phí 100%</span></div>
-        </div>
-        <a class="btn btn-secondary" href="./tools/vietcontract/index.html">Soạn hợp đồng →</a>
-      </div>
-
-      <div class="card product-card" style="border-color:rgba(34,211,238,0.45)">
-        <div>
-          <span class="badge" style="background:rgba(34,211,238,0.14);color:#67e8f9;border-color:rgba(34,211,238,0.35)">NEONARCADE • MINI-GAME 60 FPS</span>
-          <h3 style="margin-top:10px">NEON PULSE — Daily Orbital Arcade Challenge</h3>
-          <p>Mini-game phản xạ 1 chạm chạy mượt 60 FPS trên điện thoại &amp; PC, có chế độ <strong>Daily Seed công bằng mỗi ngày</strong>, âm thanh synth Web Audio &amp; tạo link thách đấu bạn bè trong 1 click.</p>
-          <div class="tag-row"><span class="tag">Chơi ngay 0s</span><span class="tag">Daily Challenge</span><span class="tag">Miễn phí 100%</span></div>
-        </div>
-        <a class="btn btn-secondary" href="./tools/neon-pulse/index.html">Chơi NEON PULSE →</a>
-      </div>
-
-      <div class="card product-card" style="border-color:rgba(236,72,153,0.5)">
-        <div>
-          <span class="badge" style="background:rgba(236,72,153,0.15);color:#f9a8d4;border-color:rgba(236,72,153,0.4)">CREATOR AUDIO • ROYALTY-FREE WAV</span>
-          <h3 style="margin-top:10px">BeatForge Studio — Tạo Nhạc Nền Không Bản Quyền (.WAV)</h3>
-          <p>Tự phối nhạc Lo-fi, Synthwave, Cyberpunk, 8-Bit &amp; xuất file <strong>.WAV 16-bit Stereo</strong> ngay trên trình duyệt — 100% không dính bản quyền cho YouTube Shorts, TikTok, Reels &amp; game indie.</p>
-          <div class="tag-row"><span class="tag">Xuất WAV Offline</span><span class="tag">5 Preset Thể Loại</span><span class="tag">Pro: 49k / $2 USDT</span></div>
-        </div>
-        <a class="btn btn-primary" href="./tools/beatforge/index.html">Mở BeatForge Studio →</a>
-      </div>
-
-      <div class="card product-card" style="border-color:rgba(56,189,248,0.5)">
-        <div>
-          <span class="badge" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border-color:rgba(56,189,248,0.45)">CREATOR VIDEO • AUDIO-TO-VIDEO .WEBM</span>
-          <h3 style="margin-top:10px">ShortsWave Studio — Tạo Video Sóng Nhạc 9:16 + Phụ Đề</h3>
-          <p>Biến file <strong>.WAV/.MP3</strong> thành video dọc 9:16 (TikTok, YouTube Shorts, Reels) có sóng nhạc chuyển động &amp; tiêu đề Hook nổi bật, xuất thẳng file <strong>.WEBM 100% offline</strong> trên trình duyệt.</p>
-          <div class="tag-row"><span class="tag">9:16 / 1:1 / 16:9</span><span class="tag">Xuất .WEBM Offline</span><span class="tag">Pro: 49k / $2 USDT</span></div>
-        </div>
-        <a class="btn btn-primary" href="./tools/shortswave/index.html">Mở ShortsWave Studio →</a>
-      </div>
-
-      <div class="card product-card" style="border-color:rgba(16,185,129,0.5)">
-        <div>
-          <span class="badge">SOLO BUSINESS • HOT TREND 2026</span>
-          <h3 style="margin-top:10px">OPC Calc VN 2026 — Tính Lãi Công Ty Một Người</h3>
-          <p>So sánh chi phí cố định, điểm hòa vốn &amp; số tiền tiết kiệm mỗi năm giữa mô hình <strong>Công ty một người (OPC)</strong> dùng công cụ tự động hóa so với thuê nhân sự &amp; văn phòng truyền thống.</p>
-          <div class="tag-row"><span class="tag">4 Mẫu ngành VN</span><span class="tag">Copy bảng Zalo</span><span class="tag">Miễn phí 100%</span></div>
-        </div>
-        <a class="btn btn-secondary" href="./tools/opc-calc/index.html">Tính mô hình OPC →</a>
-      </div>
-
-      <div class="card product-card" style="border-color:rgba(34,211,238,0.5)">
-        <div>
-          <span class="badge" style="background:rgba(34,211,238,0.14);color:#67e8f9;border-color:rgba(34,211,238,0.4)">DESK PANEL • DAILY DASHBOARD</span>
-          <h3 style="margin-top:10px">DeskDeck — Bảng Điều Khiển Màn Hình Phụ &amp; iPad</h3>
-          <p>Biến màn hình phụ, iPad hoặc điện thoại cũ thành <strong>bảng điều khiển tối màu</strong> gồm đồng hồ lớn, Pomodoro tập trung, bảng giá <strong>BTC/ETH/BNB/SOL/Vàng trực tuyến</strong>, ghi chú &amp; mã QR nhận tiền nhanh.</p>
-          <div class="tag-row"><span class="tag">Fullscreen OLED</span><span class="tag">Live Ticker</span><span class="tag">Pro: 49k / $2 USDT</span></div>
-        </div>
-        <a class="btn btn-primary" href="./tools/deskdeck/index.html">Mở DeskDeck →</a>
-      </div>
     </section>
+
+    <!-- SEPARATED EXPERIMENTAL / CREATOR LABS (KEEPS MAIN BRAND LASER-FOCUSED) -->
+    <details class="labs-box" id="labs">
+      <summary>
+        <span>PayDesk Labs — 4 Công cụ Sáng tạo, Desk Panel &amp; Mini-Game thử nghiệm (Bấm để mở rộng)</span>
+        <span style="font-size:0.78rem;color:var(--muted);font-weight:600">DeskDeck • BeatForge .WAV • ShortsWave .WEBM • NEON PULSE</span>
+      </summary>
+      <div class="labs-grid">
+        <div class="card product-card">
+          <div>
+            <span class="badge" style="background:rgba(34,211,238,0.14);color:#67e8f9;border-color:rgba(34,211,238,0.35)">LABS • DESK PANEL</span>
+            <h3 style="margin-top:8px">DeskDeck — Bảng Điều Khiển Màn Hình Phụ &amp; iPad</h3>
+            <p>Đồng hồ lớn, Pomodoro, bảng giá live BTC/ETH/BNB/SOL/Vàng, ghi chú &amp; mã QR nhận tiền nhanh.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="./tools/deskdeck/index.html">Mở DeskDeck →</a>
+        </div>
+        <div class="card product-card">
+          <div>
+            <span class="badge" style="background:rgba(236,72,153,0.15);color:#f9a8d4;border-color:rgba(236,72,153,0.35)">LABS • ROYALTY-FREE AUDIO</span>
+            <h3 style="margin-top:8px">BeatForge Studio — Tạo Nhạc Nền .WAV Offline</h3>
+            <p>Phối nhạc Lo-fi, Synthwave, Cyberpunk, 8-Bit &amp; xuất file .WAV 16-bit Stereo không dính bản quyền.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="./tools/beatforge/index.html">Mở BeatForge Studio →</a>
+        </div>
+        <div class="card product-card">
+          <div>
+            <span class="badge" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border-color:rgba(56,189,248,0.35)">LABS • VIDEO VISUALIZER</span>
+            <h3 style="margin-top:8px">ShortsWave Studio — Video Sóng Nhạc 9:16 (.WEBM)</h3>
+            <p>Biến file .WAV/.MP3 thành video dọc 9:16 kèm tiêu đề Hook &amp; sóng nhạc xuất thẳng .WEBM offline.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="./tools/shortswave/index.html">Mở ShortsWave Studio →</a>
+        </div>
+        <div class="card product-card">
+          <div>
+            <span class="badge" style="background:rgba(167,139,250,0.14);color:#c4b5fd;border-color:rgba(167,139,250,0.35)">LABS • ARCADE 60 FPS</span>
+            <h3 style="margin-top:8px">NEON PULSE — Daily Orbital Arcade Challenge</h3>
+            <p>Mini-game phản xạ 1 chạm 60 FPS có Daily Seed công bằng mỗi ngày &amp; link thách đấu bạn bè.</p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="./tools/neon-pulse/index.html">Chơi NEON PULSE →</a>
+        </div>
+      </div>
+    </details>
 
     <div class="section-title" id="guides">
       <span>Hướng dẫn sử dụng &amp; Kiến thức thực chiến</span>
       <span style="font-size:0.82rem;color:var(--muted)">Tiếng Việt &amp; English</span>
     </div>
-    <section class="guides-grid" style="grid-template-columns:repeat(2,1fr)">
+    <section class="guides-grid">
       <a class="guide-item" href="./guides/tao-phieu-thu-vietqr-hang-loat-excel.html">
         <div class="guide-meta"><strong>CHỦ TRỌ &amp; GIA SƯ</strong><span>Đọc 2 phút →</span></div>
         <div>Cách tạo phiếu thu tiền trọ, học phí gắn mã VietQR hàng loạt từ Excel gửi Zalo trong 1 phút.</div>
@@ -292,21 +358,21 @@
         <div class="guide-meta"><strong>CHỦ SHOP TMĐT</strong><span>Đọc 3 phút →</span></div>
         <div>Bảng tính phí sàn Shopee &amp; TikTok Shop 2026: Công thức tính lãi thực và ROAS hòa vốn tránh bán lỗ.</div>
       </a>
+      <a class="guide-item" href="./guides/mo-hinh-cong-ty-mot-nguoi-opc-2026.html">
+        <div class="guide-meta"><strong>MÔ HÌNH OPC 2026 (VI)</strong><span>Đọc 3 phút →</span></div>
+        <div>Mô hình Công ty Một Người (OPC) 2026: Bài toán chi phí cố định, điểm hòa vốn &amp; 5 khâu vận hành cốt lõi.</div>
+      </a>
+      <a class="guide-item" href="./guides/polymarket-ev-kelly-guide.html">
+        <div class="guide-meta"><strong>PREDICTION MARKETS (EN)</strong><span>2 min read →</span></div>
+        <div>Polymarket EV, Quarter-Kelly Criterion sizing, Dutch-book arbitrage &amp; Polymarket vs Kalshi cross-venue hedging.</div>
+      </a>
       <a class="guide-item" href="./guides/crypto-invoice-freelancer-guide.html">
         <div class="guide-meta"><strong>GLOBAL FREELANCER (EN)</strong><span>2 min read →</span></div>
         <div>How to invoice international clients in USDT &amp; USDC crypto with zero platform fees &amp; offline PayLinks.</div>
       </a>
-      <a class="guide-item" href="./guides/polymarket-ev-kelly-guide.html">
-        <div class="guide-meta"><strong>PREDICTION MARKETS (EN)</strong><span>2 min read →</span></div>
-        <div>Polymarket EV &amp; Quarter-Kelly Criterion sizing guide + multi-outcome Dutch-book arbitrage math.</div>
-      </a>
       <a class="guide-item" href="./guides/royalty-free-bgm-shorts-tiktok.html">
         <div class="guide-meta"><strong>CREATOR AUDIO (EN)</strong><span>2 min read →</span></div>
         <div>How to generate 100% copyright-free Lo-fi &amp; Synthwave .WAV music for YouTube Shorts, TikTok &amp; indie games.</div>
-      </a>
-      <a class="guide-item" href="./guides/mo-hinh-cong-ty-mot-nguoi-opc-2026.html">
-        <div class="guide-meta"><strong>MÔ HÌNH OPC 2026 (VI)</strong><span>Đọc 3 phút →</span></div>
-        <div>Mô hình Công ty Một Người (OPC) 2026: Bài toán chi phí cố định, điểm hòa vốn &amp; 5 khâu vận hành cốt lõi.</div>
       </a>
       <a class="guide-item" href="./guides/second-monitor-crypto-gold-desk-dashboard.html">
         <div class="guide-meta"><strong>DESK SETUP (EN)</strong><span>2 min read →</span></div>
@@ -318,11 +384,19 @@
       <div class="card">
         <div class="section-title" style="margin-top:0">Quyền lợi Bản Quyền PRO (Trả 1 lần dùng mãi mãi)</div>
         <ul class="feature-list">
-          <li><strong>VietBulk QR Không Giới Hạn:</strong> Dán 50–500+ dòng từ Excel mỗi lượt, xóa credit và xuất file CSV đối soát.</li>
-          <li><strong>VietBill Pro &amp; CryptoInvoice Pro:</strong> Xóa hoàn toàn dòng chân trang, tải lên Logo thương hiệu riêng &amp; xuất CSV kế toán.</li>
-          <li><strong>VietQR Standee Studio Pro:</strong> Mở khóa toàn bộ 6 mẫu cao cấp (Coffee, Luxury Đen Vàng, Ocean) &amp; gắn logo quán.</li>
-          <li><strong>Cấp Key tự động 24/7 cho Crypto:</strong> Thanh toán USDT (BEP20) và gửi mã TxHash để nhận License Key tự động chỉ sau ~30 giây.</li>
+          <li><strong>VietBulk QR &amp; PixelSquish Không Giới Hạn:</strong> Xuất 50–500+ phiếu thu Excel mỗi lượt, đóng dấu watermark &amp; resize ảnh chuẩn Shopee 1000×1000.</li>
+          <li><strong>VietBill Pro, Standee &amp; CryptoInvoice Pro:</strong> Xóa dòng chân trang, tải lên Logo thương hiệu riêng &amp; xuất CSV kế toán.</li>
+          <li><strong>PolyEdge Calc Pro:</strong> Lưu không giới hạn kịch bản EV/Kelly/Cross-Venue &amp; xuất Trade Journal CSV.</li>
+          <li><strong>Xác thực mật mã ECDSA P-256 &amp; Cấp Key 24/7:</strong> Thanh toán USDT (BEP20) và gửi mã TxHash để bot xác minh on-chain &amp; ký cấp License Key tự động sau ~30 giây.</li>
         </ul>
+        <div style="margin-top:16px;padding:14px;border-radius:12px;background:#0f172a;border:1px solid var(--border)">
+          <div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;color:#6ee7b7">Đã có License Key (`PD2....`)? Kích hoạt 1 lần mở khóa toàn bộ:</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="homeLicenseInput" class="search-box" style="flex:1;min-width:190px" placeholder="Dán chuỗi key PD2.ALLPRO...." />
+            <button class="btn btn-primary btn-sm" id="homeActivateBtn">Kích hoạt PRO</button>
+          </div>
+          <div id="homeKeyMsg" style="font-size:0.8rem;margin-top:6px;color:var(--muted)"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -331,9 +405,9 @@
           Chọn gói bên dưới để tạo mã VietQR (VNĐ) hoặc chuyển trực tiếp USDT/BNB (BEP20):
         </p>
         <div class="amount-pills" id="amountPills">
-          <button class="pill active" data-amount="49000" data-memo="PAYDESK PRO">49.000đ ($2 • Gói Đơn)</button>
+          <button class="pill active" data-amount="49000" data-memo="PAYDESK PRO">49.000đ ($2 • Gói Đơn VN)</button>
+          <button class="pill" data-amount="75000" data-memo="PAYDESK PEPRO">75.000đ ($3 • PolyEdge / Crypto)</button>
           <button class="pill" data-amount="99000" data-memo="PAYDESK ALLPRO">99.000đ ($4 • Combo All Pro)</button>
-          <button class="pill" data-amount="75000" data-memo="PAYDESK CIPRO">75.000đ ($3 • CryptoInvoice)</button>
         </div>
         <div class="qr-box">
           <img id="vietqrImg" alt="VietQR Techcombank VU TAN TAI" />
@@ -387,8 +461,57 @@
 
   <script src="./assets/qr.js"></script>
   <script src="./assets/vietqr-emv-browser.js"></script>
+  <script src="./assets/license.js"></script>
   <script>
     const fmtVnd = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(n || 0)) + ' đ';
+
+    function syncHomeProBadge(ok) {
+      const navBtn = document.getElementById('navProBtn');
+      const msg = document.getElementById('homeKeyMsg');
+      if (ok || PayDeskLicense.isPro()) {
+        navBtn.textContent = '✓ PRO Đã Kích Hoạt';
+        msg.style.color = '#6ee7b7';
+        msg.textContent = 'Bản quyền PRO (xác thực ECDSA P-256) đang hoạt động cho toàn bộ công cụ trên trình duyệt này.';
+      }
+    }
+    PayDeskLicense.onReady(syncHomeProBadge);
+
+    document.getElementById('homeActivateBtn').addEventListener('click', async () => {
+      const val = document.getElementById('homeLicenseInput').value.trim();
+      const msg = document.getElementById('homeKeyMsg');
+      if (await PayDeskLicense.activateKey(val)) {
+        syncHomeProBadge(true);
+        msg.style.color = '#6ee7b7';
+        msg.textContent = 'Kích hoạt PRO thành công! Tất cả công cụ trên PayDesk Studio đã được mở khóa vĩnh viễn.';
+      } else {
+        msg.style.color = '#fca5a5';
+        msg.textContent = 'Key chưa hợp lệ. Vui lòng dán chính xác chuỗi key ký số PD2.<PREFIX>.<ID>.<SIG>.';
+      }
+    });
+
+    let activeCat = 'all';
+    function applyToolFilters() {
+      const q = (document.getElementById('toolSearchInput').value || '').trim().toLowerCase();
+      const cards = document.querySelectorAll('#toolsGrid .product-card');
+      let shown = 0;
+      cards.forEach((card) => {
+        const matchCat = activeCat === 'all' || card.dataset.cat === activeCat;
+        const matchText = !q || card.textContent.toLowerCase().includes(q);
+        const visible = matchCat && matchText;
+        card.classList.toggle('hidden-card', !visible);
+        if (visible) shown++;
+      });
+      document.getElementById('toolCountHint').textContent = 'Hiển thị ' + shown + '/9 công cụ cốt lõi • Không cần cài đặt';
+    }
+    document.querySelectorAll('#toolFilterPills .pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#toolFilterPills .pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        applyToolFilters();
+      });
+    });
+    document.getElementById('toolSearchInput').addEventListener('input', applyToolFilters);
 
     function updateVietQR(amount, memo) {
       document.getElementById('vietqrImg').src = VietQrOffline.toSvgDataUri('TCB', '19036495308011', amount, memo);

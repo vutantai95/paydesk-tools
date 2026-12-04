@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelSquish — Nén Ảnh, Đổi Đuôi WebP/JPG/PNG &amp; Đóng Dấu Logo Shop Hàng Loạt 100% Offline</title>
+  <meta name="description" content="Công cụ nén ảnh giảm dung lượng 70-90%, chuyển đổi sang WebP/JPG/PNG, resize đúng chuẩn Shopee 1000x1000 &amp; đóng dấu watermark logo hàng loạt ngay trên trình duyệt — 100% offline, không tải ảnh lên server." />
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #131c31; --panel-2: #1a2642; --border: rgba(148,163,184,0.2);
+      --text: #f1f5f9; --muted: #94a3b8; --green: #10b981; --blue: #38bdf8; --amber: #f59e0b; --pink: #ec4899;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 50%);
+      color: var(--text); line-height: 1.55; min-height: 100vh;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    .topbar {
+      background: rgba(11,17,32,0.92); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar a { color: var(--muted); font-size: 0.88rem; }
+    .topbar a:hover { color: #fff; }
+    .pro-pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      border: none; background: var(--amber); color: #1c1917;
+    }
+    .pro-pill.unlocked { background: var(--green); color: #052e16; }
+
+    .wrap { max-width: 1180px; margin: 22px auto; padding: 0 16px 56px; }
+    .hero { margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 900; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 0.94rem; }
+
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: rgba(19,28,49,0.92); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .card h2 { font-size: 0.98rem; font-weight: 850; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 0.88rem; font-family: inherit;
+    }
+    .field input[type="range"] { padding: 0; accent-color: var(--green); }
+    .pro-tag {
+      display: inline-block; font-size: 0.66rem; font-weight: 800; padding: 1px 6px; border-radius: 5px;
+      background: rgba(245,158,11,0.2); color: #fcd34d; margin-left: 4px;
+    }
+
+    .dropzone {
+      border: 2px dashed rgba(56,189,248,0.45); border-radius: 16px; padding: 28px 18px;
+      text-align: center; background: rgba(15,23,42,0.75); cursor: pointer; transition: border-color .15s, background .15s;
+      margin-bottom: 16px;
+    }
+    .dropzone.dragover { border-color: var(--green); background: rgba(16,185,129,0.1); }
+    .dropzone h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .dropzone p { font-size: 0.84rem; color: var(--muted); }
+
+    .summary-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      padding: 12px 14px; background: #0f172a; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+    .btn {
+      padding: 8px 14px; border-radius: 9px; font-weight: 800; font-size: 0.84rem; cursor: pointer;
+      border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-blue { background: var(--blue); color: #082f49; }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; }
+
+    .items-list { display: flex; flex-direction: column; gap: 10px; }
+    .img-item {
+      display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; align-items: center;
+      padding: 10px; background: #0f172a; border: 1px solid var(--border); border-radius: 12px;
+    }
+    @media (max-width: 560px) { .img-item { grid-template-columns: 60px 1fr; } }
+    .thumb { width: 76px; height: 76px; object-fit: cover; border-radius: 8px; background: #1e293b; border: 1px solid var(--border); }
+    .item-name { font-weight: 800; font-size: 0.9rem; word-break: break-all; }
+    .item-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .saved-badge { color: var(--green); font-weight: 800; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(8,13,26,0.82); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 99;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; color: #0f172a; border-radius: 16px; max-width: 470px; width: 100%; padding: 22px; }
+    .qr-slot { width: 132px; height: 132px; flex-shrink: 0; background: #fff; padding: 4px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .qr-slot img { width: 100%; height: 100%; display: block; }
+    .addr-code { font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; word-break: break-all; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px; border-radius: 6px; margin: 5px 0; }
+    footer { margin-top: 38px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <strong style="color:#fff">PixelSquish</strong>
+      <a href="../../index.html">← PayDesk Studio</a>
+      <a href="../ecom-profit/index.html">Tính lãi Shopee/TikTok</a>
+      <a href="../vietbill/index.html">VietBill Pro</a>
+    </div>
+    <button class="pro-pill" id="proBtn">Nâng cấp PRO — 49.000đ ($2 USDT)</button>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <h1>PixelSquish — Nén Ảnh, Đổi Đuôi WebP &amp; Đóng Dấu Shop Hàng Loạt (100% Offline)</h1>
+      <p>Giảm 70–90% dung lượng ảnh sản phẩm Shopee/TikTok/Web mà vẫn sắc nét. Xử lý <strong>100% trên trình duyệt bằng HTML5 Canvas</strong> — không tải ảnh lên máy chủ, tuyệt đối riêng tư.</p>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Cài đặt Nén &amp; Định dạng (Miễn phí)</h2>
+        <div class="row2">
+          <div class="field">
+            <label>Định dạng xuất</label>
+            <select id="formatSelect">
+              <option value="image/webp" selected>WebP (Nhẹ nhất cho Web)</option>
+              <option value="image/jpeg">JPG (Tương thích Shopee/Zalo)</option>
+              <option value="image/png">PNG (Giữ nền trong suốt)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Chất lượng: <strong id="qualVal" style="color:#fff">82%</strong></label>
+            <input type="range" id="qualityRange" min="30" max="100" value="82" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Kích thước chuẩn (Resize thông minh)</label>
+          <select id="presetSize">
+            <option value="orig">Giữ nguyên kích thước gốc (Miễn phí)</option>
+            <option value="max1600">Tối đa cạnh dài 1600px (Web/Blog — Miễn phí)</option>
+            <option value="shopee1000">Vuông 1000×1000px — Chuẩn Shopee/TikTok (PRO)</option>
+            <option value="tiktok916">Dọc 1080×1920px — Chuẩn TikTok/Reels (PRO)</option>
+            <option value="yt169">Ngang 1280×720px — Thumbnail YouTube (PRO)</option>
+          </select>
+        </div>
+
+        <h2 style="margin-top:14px">2. Đóng dấu Chống Ăn Cắp Ảnh <span class="pro-tag">PRO</span></h2>
+        <div class="field">
+          <label>Chữ Watermark (Tên Shop / SĐT / Website)</label>
+          <input id="wmText" placeholder="VD: SHOP MINH ANH • 0912.345.678" />
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Vị trí đóng dấu</label>
+            <select id="wmPos">
+              <option value="br">Góc dưới phải</option>
+              <option value="center">Chính giữa (Chéo mờ)</option>
+              <option value="bl">Góc dưới trái</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Độ mờ dấu: <strong id="wmOpVal" style="color:#fff">45%</strong></label>
+            <input type="range" id="wmOpacity" min="15" max="90" value="45" />
+          </div>
+        </div>
+        <button class="btn btn-blue" id="reprocessBtn" style="width:100%">Áp dụng cài đặt cho tất cả ảnh</button>
+      </section>
+
+      <section class="card">
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept="image/*" multiple style="display:none" />
+          <h3>Kéo thả nhiều ảnh vào đây hoặc Bấm để chọn ảnh</h3>
+          <p>Hỗ trợ JPG, PNG, WebP, AVIF, BMP • Xử lý hàng loạt ngay lập tức trên máy của bạn</p>
+        </div>
+
+        <div class="summary-bar">
+          <div id="summaryText">Chưa có ảnh nào — Chọn ảnh để xem mức tiết kiệm dung lượng ngay.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-green btn-sm" id="downloadAllBtn">Tải tất cả ảnh đã nén</button>
+            <button class="btn btn-outline btn-sm" id="clearAllBtn">Xóa danh sách</button>
+          </div>
+        </div>
+
+        <div class="items-list" id="itemsList"></div>
+      </section>
+    </div>
+
+    <footer>
+      PixelSquish by <a href="../../index.html">PayDesk Studio</a> • 100% Client-Side Canvas Engine • Zero server uploads
+    </footer>
+  </div>
+
+  <!-- PRO MODAL -->
+  <div class="modal-backdrop" id="proModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h3 style="font-size:1.1rem">Mở khóa PixelSquish PRO — 49.000đ ($2 USDT)</h3>
+        <button class="btn btn-outline btn-sm" style="color:#0f172a;border-color:#cbd5e1" onclick="closeProModal()">✕</button>
+      </div>
+      <p style="font-size:0.84rem;color:#475569;margin-bottom:10px">
+        1 Key trọn đời mở khóa: <strong>Đóng dấu Watermark chống ăn cắp ảnh hàng loạt</strong>, <strong>Resize chuẩn Shopee 1000×1000 / TikTok / YouTube</strong> và dùng chung cho toàn bộ 13 công cụ PayDesk Studio.
+      </p>
+      <div style="display:flex;gap:12px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:10px">
+        <div class="qr-slot"><img id="vietqrPayImg" alt="VietQR PRO" /></div>
+        <div style="min-width:0;flex:1;font-size:0.78rem">
+          <strong>VNĐ (VietQR Techcombank):</strong>
+          <div>STK: <code>1903 6495 3080 11</code> (VU TAN TAI)</div>
+          <div id="proOrderMemo" style="color:#0f766e;font-weight:700">49.000đ • CK: ALLPRO</div>
+          <div style="margin-top:5px"><strong style="color:#92400e">Hoặc $2 USDT (BEP20 / BSC):</strong></div>
+          <div class="addr-code">0x321aB75edeDc33670A886f48Bf0DB886b8fff7cB</div>
+          <a id="ghOrderLink" class="btn btn-green btn-sm" style="margin-top:4px" target="_blank" rel="noopener">Gửi mã đơn / TxHash (Auto-Key)</a>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="licenseInput" style="flex:1;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" placeholder="ALLPRO-XXXX-XXXX-XXXX" />
+        <button class="btn btn-green btn-sm" id="activateKeyBtn">Kích hoạt</button>
+      </div>
+      <div id="keyMsg" style="font-size:0.8rem;margin-top:6px"></div>
+    </div>
+  </div>
+
+  <script src="../../assets/qr.js"></script>
+  <script src="../../assets/vietqr-emv-browser.js"></script>
+  <script src="../../assets/license.js"></script>
+  <script>
+    let isPro = PayDeskLicense.isPro();
+    const PRO_SIZES = new Set(['shopee1000', 'tiktok916', 'yt169']);
+    let sourceFiles = [];
+    let processedItems = [];
+
+    function applyProState() {
+      const b = document.getElementById('proBtn');
+      if (isPro) { b.textContent = '✓ Đã kích hoạt PRO'; b.classList.add('unlocked'); }
+      else { b.textContent = 'Nâng cấp PRO — 49.000đ ($2 USDT)'; b.classList.remove('unlocked'); }
+    }
+
+    const fmtBytes = (b) => b < 1024 ? b + ' B' : (b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(2) + ' MB');
+
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    async function processOne(file) {
+      const img = await loadImage(file);
+      const mime = document.getElementById('formatSelect').value;
+      const quality = Number(document.getElementById('qualityRange').value) / 100;
+      const sizePreset = document.getElementById('presetSize').value;
+      const wmText = isPro ? document.getElementById('wmText').value.trim() : '';
+      const wmPos = document.getElementById('wmPos').value;
+      const wmOp = Number(document.getElementById('wmOpacity').value) / 100;
+
+      let tw = img.naturalWidth, th = img.naturalHeight;
+      let coverCrop = false;
+
+      if (sizePreset === 'max1600') {
+        const m = Math.max(tw, th);
+        if (m > 1600) {
+          const r = 1600 / m;
+          tw = Math.round(tw * r);
+          th = Math.round(th * r);
+        }
+      } else if (isPro && sizePreset === 'shopee1000') {
+        tw = 1000; th = 1000; coverCrop = true;
+      } else if (isPro && sizePreset === 'tiktok916') {
+        tw = 1080; th = 1920; coverCrop = true;
+      } else if (isPro && sizePreset === 'yt169') {
+        tw = 1280; th = 720; coverCrop = true;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = tw;
+      canvas.height = th;
+      const ctx = canvas.getContext('2d');
+
+      if (mime === 'image/jpeg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, tw, th);
+      }
+
+      if (coverCrop) {
+        const scale = Math.max(tw / img.naturalWidth, th / img.naturalHeight);
+        const dw = img.naturalWidth * scale;
+        const dh = img.naturalHeight * scale;
+        ctx.drawImage(img, (tw - dw) / 2, (th - dh) / 2, dw, dh);
+      } else {
+        ctx.drawImage(img, 0, 0, tw, th);
+      }
+
+      // Optional PRO Watermark
+      if (wmText) {
+        ctx.save();
+        ctx.globalAlpha = wmOp;
+        const fontSize = Math.max(16, Math.round(Math.min(tw, th) * 0.042));
+        ctx.font = '800 ' + fontSize + 'px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = 'rgba(0,0,0,0.75)';
+        ctx.shadowBlur = 6;
+        if (wmPos === 'center') {
+          ctx.translate(tw / 2, th / 2);
+          ctx.rotate(-Math.PI / 7);
+          ctx.textAlign = 'center';
+          ctx.fillText(wmText, 0, 0);
+        } else if (wmPos === 'bl') {
+          ctx.textAlign = 'left';
+          ctx.fillText(wmText, Math.round(tw * 0.04), Math.round(th * 0.95));
+        } else {
+          ctx.textAlign = 'right';
+          ctx.fillText(wmText, Math.round(tw * 0.96), Math.round(th * 0.95));
+        }
+        ctx.restore();
+      }
+
+      const blob = await new Promise((res) => canvas.toBlob(res, mime, quality));
+      const ext = mime === 'image/webp' ? 'webp' : (mime === 'image/jpeg' ? 'jpg' : 'png');
+      const baseName = file.name.replace(/\.[^.]+$/, '');
+      return {
+        origName: file.name,
+        outName: baseName + '-squish.' + ext,
+        origSize: file.size,
+        outSize: blob.size,
+        width: tw,
+        height: th,
+        url: URL.createObjectURL(blob)
+      };
+    }
+
+    async function processAll() {
+      processedItems.forEach((p) => URL.revokeObjectURL(p.url));
+      processedItems = [];
+      const list = document.getElementById('itemsList');
+      list.innerHTML = '';
+      if (!sourceFiles.length) {
+        document.getElementById('summaryText').textContent = 'Chưa có ảnh nào — Chọn ảnh để xem mức tiết kiệm dung lượng ngay.';
+        return;
+      }
+
+      let totOrig = 0, totOut = 0;
+      for (const f of sourceFiles) {
+        const res = await processOne(f);
+        processedItems.push(res);
+        totOrig += res.origSize;
+        totOut += res.outSize;
+        const pct = res.origSize > 0 ? Math.round((1 - res.outSize / res.origSize) * 100) : 0;
+        const row = document.createElement('div');
+        row.className = 'img-item';
+        row.innerHTML =
+          '<img class="thumb" src="' + res.url + '" alt="preview" />' +
+          '<div>' +
+            '<div class="item-name">' + res.outName + '</div>' +
+            '<div class="item-meta">' + res.width + '×' + res.height + 'px • ' + fmtBytes(res.origSize) + ' → <strong>' + fmtBytes(res.outSize) + '</strong> <span class="saved-badge">(' + (pct >= 0 ? '-' + pct : '+' + Math.abs(pct)) + '%)</span></div>' +
+          '</div>' +
+          '<a class="btn btn-green btn-sm" href="' + res.url + '" download="' + res.outName + '">Tải về</a>';
+        list.appendChild(row);
+      }
+
+      const totalSavedPct = totOrig > 0 ? Math.round((1 - totOut / totOrig) * 100) : 0;
+      document.getElementById('summaryText').innerHTML =
+        '<strong>' + processedItems.length + ' ảnh</strong> • ' + fmtBytes(totOrig) + ' → <strong>' + fmtBytes(totOut) + '</strong> ' +
+        '<span class="saved-badge">(Tiết kiệm ' + totalSavedPct + '%)</span>';
+    }
+
+    const dz = document.getElementById('dropzone');
+    const fi = document.getElementById('fileInput');
+    dz.addEventListener('click', () => fi.click());
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      const files = Array.from(e.dataTransfer.files).filter((f) => f.type.startsWith('image/'));
+      if (files.length) { sourceFiles = sourceFiles.concat(files); processAll(); }
+    });
+    fi.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files).filter((f) => f.type.startsWith('image/'));
+      if (files.length) { sourceFiles = sourceFiles.concat(files); processAll(); }
+      fi.value = '';
+    });
+
+    document.getElementById('qualityRange').addEventListener('input', (e) => {
+      document.getElementById('qualVal').textContent = e.target.value + '%';
+    });
+    document.getElementById('wmOpacity').addEventListener('input', (e) => {
+      document.getElementById('wmOpVal').textContent = e.target.value + '%';
+    });
+    document.getElementById('presetSize').addEventListener('change', (e) => {
+      if (PRO_SIZES.has(e.target.value) && !isPro) {
+        e.target.value = 'orig';
+        openProModal();
+      }
+    });
+    document.getElementById('wmText').addEventListener('focus', () => {
+      if (!isPro) openProModal();
+    });
+
+    document.getElementById('reprocessBtn').addEventListener('click', processAll);
+    document.getElementById('clearAllBtn').addEventListener('click', () => { sourceFiles = []; processAll(); });
+    document.getElementById('downloadAllBtn').addEventListener('click', () => {
+      processedItems.forEach((item, idx) => {
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.href = item.url;
+          a.download = item.outName;
+          a.click();
+        }, idx * 180);
+      });
+    });
+
+    function openProModal() {
+      const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const memo = 'ALLPRO ' + rand;
+      document.getElementById('proOrderMemo').textContent = '49.000đ • CK: ' + memo;
+      document.getElementById('vietqrPayImg').src = VietQrOffline.toSvgDataUri('TCB', '19036495308011', 49000, memo);
+      const ghNew = ['https:', '', 'github.com', 'vutantai95', 'paydesk-tools', 'issues', 'new'].join('/');
+      document.getElementById('ghOrderLink').href = ghNew + '?' + new URLSearchParams({
+        title: '[ORDER] ' + memo,
+        labels: 'order',
+        body: 'Product: PayDesk Studio PRO (PixelSquish + All Tools)\nOrder Ref: ' + memo + '\nPayment Method (VietQR or BSC TxHash 0x...): '
+      }).toString();
+      document.getElementById('proModal').classList.add('open');
+    }
+    function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
+    document.getElementById('proBtn').addEventListener('click', openProModal);
+
+    document.getElementById('activateKeyBtn').addEventListener('click', async () => {
+      const key = document.getElementById('licenseInput').value.trim();
+      const msg = document.getElementById('keyMsg');
+      if (await PayDeskLicense.activateKey(key)) {
+        isPro = true;
+        applyProState();
+        msg.style.color = '#047857';
+        msg.textContent = 'Kích hoạt PRO thành công! Đã mở khóa Watermark & Resize chuẩn Shopee/TikTok.';
+      } else {
+        msg.style.color = '#b91c1c';
+        msg.textContent = 'Key không hợp lệ.';
+      }
+    });
+
+    PayDeskLicense.onReady((ok) => { isPro = ok; applyProState(); });
+    applyProState();
+  </script>
+</body>
+</html>

@@ -425,10 +425,10 @@
     }
     function closeProModal() { document.getElementById('proModal').classList.remove('open'); }
     document.getElementById('proBtn').addEventListener('click', openProModal);
-    document.getElementById('activateKeyBtn').addEventListener('click', () => {
-      const key = document.getElementById('licenseInput').value.trim().toUpperCase();
+    document.getElementById('activateKeyBtn').addEventListener('click', async () => {
+      const key = document.getElementById('licenseInput').value.trim();
       const msg = document.getElementById('keyMsg');
-      if (PayDeskLicense.activateKey(key)) {
+      if (await PayDeskLicense.activateKey(key)) {
         isPro = true;
         applyProState();
         msg.style.color = '#047857';
@@ -439,6 +439,7 @@
       }
     });
 
+    PayDeskLicense.onReady((ok) => { isPro = ok; applyProState(); });
     applyProState();
   </script>
 </body>
